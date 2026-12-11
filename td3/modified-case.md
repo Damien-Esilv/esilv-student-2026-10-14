@@ -43,6 +43,8 @@ Let **u** be the old panel’s unchanged, unknown Cohere API cost/question; **v*
 - Day fixed panel: `0.000199081 + v + 0.5 + h_new` USD/question.
 - Choose the day panel on this observed-outcome cost criterion only if `v - u + h_new - h_old < 0.400811039` USD/question.
 
+- Against the all-abstention 120B line (2 USD/question), the day candidate is cheaper only if `v + h_new < 1.499800919` USD/question, with the observed outcome frequencies held fixed.
+
 Until the missing costs and control effectiveness are measured, this is a candidate with better observed answer coverage, not a proved cheapest deployment. Neither the 20B-only line nor the now-refusing 120B-only line is an unchecked customer solution. The day-model row alone also retains two wrong values.
 
 ## 3. Difference explained for all six lines

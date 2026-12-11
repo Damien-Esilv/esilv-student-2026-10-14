@@ -1,2 +1,8 @@
 kit-td1/data/*.csv text eol=lf
 kit-td1/schema.sql text eol=lf
+td3/configuration-comparison.csv text eol=lf
+td3/cost-calculation.csv text eol=lf
+td3/modified-case-table.csv text eol=lf
+td3/modified-case-cost-calculation.csv text eol=lf
+td3/decision.md text eol=lf
+td3/modified-case.md text eol=lf

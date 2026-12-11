@@ -212,7 +212,7 @@ def build_tables(modified=False):
                         dates.add(price["price_date"])
                         urls.add(price["price_source"])
                     native_proofs.update(reason for reason in result["reasons"]
-                                         if "native" in reason or "cost_native" in reason)
+                                         if "native" in reason or "withdrawal scenario" in reason)
                     item = dict(configuration=cfg, case_id=case,
                         attempt_id=f"{row['_file']}:{row['_line']}:{case}:{provider}:{model}",
                         model_id=model, provider=provider, nature=row["nature"],

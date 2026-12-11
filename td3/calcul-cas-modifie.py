@@ -194,6 +194,7 @@ def make_report(tables, baseline):
         f"- Old fixed panel: `{now[old]['known_api_per_question']} + u + {now[old]['loss_per_question']} + h_old` USD/question.",
         f"- Day fixed panel: `{now[new]['known_api_per_question']} + v + {now[new]['loss_per_question']} + h_new` USD/question.",
         f"- Choose the day panel on this observed-outcome cost criterion only if `v - u + h_new - h_old < {switch_ceiling}` USD/question.", '',
+        f"- Against the all-abstention 120B line (2 USD/question), the day candidate is cheaper only if `v + h_new < {Decimal(2) - now[new]['known_api_per_question'] - now[new]['loss_per_question']}` USD/question, with the observed outcome frequencies held fixed.", '',
         'Until the missing costs and control effectiveness are measured, this is a candidate with better observed answer coverage, not a proved cheapest deployment. Neither the 20B-only line nor the now-refusing 120B-only line is an unchecked customer solution. The day-model row alone also retains two wrong values.', '',
         '## 3. Difference explained for all six lines', '',
         '| Configuration | Baseline correct / wrong / abstention | Modified | Explanation |',

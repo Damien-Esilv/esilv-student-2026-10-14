@@ -18,8 +18,6 @@ Codex assisted with the code, reports, SQL diagnosis, cost calculations and pres
 
 > Bah vasy fait la B si tu peux seulement. Si il faut dautre ressource ou quoi, dit le.
 
-> Bah dans ce cas vasy on part sur ces valeurs. Si t sur que c'est ce qui est demande. Je veux un 18 au projet minimum..
-
 The accepted scenario is a customer-facing figure with E = 200 USD/error and A = 2 USD/abstention, explicitly educational assumptions taken from Lecture 3, not measured business losses.
 
 Finalization requests:
