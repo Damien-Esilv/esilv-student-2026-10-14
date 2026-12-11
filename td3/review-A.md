@@ -2,9 +2,13 @@
 
 **Verification method:** automated recalculation using separate scripts and read-only SQL, without importing the production vote or Pair B functions.
 
-**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names and separate human calculation logs were not supplied. The computational checks below are recorded separately from this collective approval.
+**Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
+
+**Final status:** collective approval recorded; the technical findings have been addressed and their fixes checked. This records the group's acceptance of the final TD3 work. The recalculations below are reproducible computational checks; individual human recalculations and reviewer-to-part assignments are not attributed by this record.
 
 **Date:** 2026-12-11. **Pre-review source commit:** `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`.
+
+**Post-review checkpoint:** `363789abf61ca0cd32751fcacb4d09c3bd3dee8e`, containing the technical review records and completed corrections. Collective validation was subsequently recorded at `b05809c013a08788459748d86b205cce040a0d72`.
 
 **Scope:** the accepted wrong consensus on C19, all six baseline and modified outcome counts, E = 200 / A = 2 consequence terms, unknown-cost propagation, and the modified-case economic comparison. Expected decisions below were recalculated directly from the raw CSVs with a separate frequency counter, without importing the production vote or Pair B functions. This verifies consistency through a separate calculation; it does not establish a separate human cross-review.
 
@@ -77,7 +81,9 @@ Here u and v are the unknown Cohere and day-model call costs/question; h_old and
 
 1. **No numerical correction to Pair B was needed:** C19, all outcome counts, consequences, full-cost N/A propagation and the three economic comparisons passed independent recalculation.
 2. **Provenance-label issue fixed and rechecked:** at the reviewed commit, the withdrawn-120B row's `actual_spend_evidence` cell in `modified-case-table.csv` was empty. The attempt-level evidence correctly states that the scenario imposes a zero charge. The aggregation filter in `calcul-couts-a.py` accepted text containing `native` or `cost_native`, but the newer scenario label contained neither. The integrator extended the filter to retain `withdrawal scenario` and regenerated the CSV. Recheck confirmed the summary now says `zero charge specified by the withdrawal scenario, not a live invoice`, while the amount remains 0. This changes no numerical result. It is an evidence-format issue in A, found while checking B's inputs.
-3. **Group sign-off subsequently confirmed:** a subgroup member reported the teammates' validation. Individual student names and a separate human calculation log were not supplied; no such details have been invented. The group owns and must be able to explain the final choices.
+3. **Collective validation confirmed:** DIA7, subgroup 5 has approved the final TD3 work, as reported by a subgroup member. This closes the group-approval record; the distinction between collective acceptance and individual recalculation is stated above.
+
+**Conclusion for Part B:** no further numerical correction was identified. The C19 diagnosis, the twelve configuration outcomes and the economic comparisons match the retained evidence. Missing full costs and unmeasured checks remain explicit, so the operational recommendation stays conditional.
 
 SQL checks were read-only and did not call a model provider or modify source data.
 

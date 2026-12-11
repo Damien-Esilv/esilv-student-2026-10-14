@@ -2,11 +2,15 @@
 
 **Verification method:** automated recalculation from original trace rows and dated prices, using separate scripts without calling or importing A's calculation functions.
 
-**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names and separate human calculation logs were not supplied. The computational checks below are recorded separately from this collective approval.
+**Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
+
+**Final status:** collective approval recorded; the technical findings have been addressed and their fixes checked. This records the group's acceptance of the final TD3 work. The recalculations below are reproducible computational checks; individual human recalculations and reviewer-to-part assignments are not attributed by this record.
 
 **Date and group:** 2026-12-11, DIA7, subgroup 5.
 
 **Version:** pre-review checkpoint `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`. The working-tree addition of the explicit withdrawal-scenario zero-cost provenance was also checked. The exact CSV hashes below identify the bytes reviewed; this is not a claim that a historical classroom checkpoint was pushed.
+
+**Post-review checkpoint:** `363789abf61ca0cd32751fcacb4d09c3bd3dee8e`, containing the technical review records and completed corrections. Collective validation was subsequently recorded at `b05809c013a08788459748d86b205cce040a0d72`.
 
 ## What was recomputed
 
@@ -89,9 +93,11 @@ All five assertions passed. The six recorded HTTP 429 refusals in the old quorum
 | Four Claude fallback calls lack measurements | Correctly preserved as unknowns. No fix is to replace them with zero, a guessed price or a fabricated response. |
 | Slide 3 routing map omitted the direct primary-Dots source path | Reported to the slide author; `td1/raw-traces/traces-E.csv` is now named explicitly and the exclusion of merged/additional Dots records is clear. Correction verified. |
 | Full API totals remain unavailable for four configurations | This is an evidence limitation, not an arithmetic defect. The decision must stay conditional; a known subtotal cannot establish a full economic ranking. |
-| Group sign-off | Teammates' validation subsequently confirmed through a subgroup member. Individual reviewer names and separate human calculation logs were not supplied; computational checks and collective approval are recorded separately. |
+| Collective validation | DIA7, subgroup 5 approval confirmed through a subgroup member; the team roster and scope of this collective acceptance are recorded above. |
 
 The summary-provenance fixes were integrated separately from the computational checks and recorded in the subsequent review commit.
+
+**Conclusion for Part A:** no numerical mismatch was found across the twelve summary rows and 544 per-configuration attempt records. The withdrawal-cost provenance and primary-Dots source-link corrections were checked. Collective approval is recorded above; unknown prices, native spending and fallback measurements retain their stated limits.
 
 ## 6. Commands and exact source version
 

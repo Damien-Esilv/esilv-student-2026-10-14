@@ -35,7 +35,7 @@ See [td3/README.md](td3/README.md) for the cost convention and a complete hand c
 
 Pair A covers votes and cost reconstruction; pair B covers SQL diagnoses, outcomes, decisions and slides; pair C covers routing, tipping points and uncertainty. This describes the work by part, without assigning undocumented individual contributions. The team roster below is retained from the existing repository.
 
-The [model-evaluation prompt record](docs/prompts.md) documents the prompts sent to the evaluated models. The group confirmed its teammates' validation through a subgroup member on 11 December 2026. [TD3 review files](td3/review-A.md) document reproducible computational checks and record the collective sign-off separately; individual human calculation logs are not included.
+The [model-evaluation prompt record](docs/prompts.md) documents the prompts sent to the evaluated models. Collective approval of the TD3 work by DIA7, subgroup 5 was confirmed through a subgroup member on 11 December 2026. The [review of B](td3/review-A.md), [review of C](td3/review-B.md) and [review of A](td3/review-C.md) each record the validation scope, completed technical findings and fixes, and the pre-review and post-review commits. The team roster is below; individual recalculations are not attributed by these collective records.
 
 ## Hand-in
 

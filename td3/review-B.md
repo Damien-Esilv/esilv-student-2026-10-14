@@ -2,9 +2,13 @@
 
 **Verification method:** automated recalculation from the CSV totals using Decimal arithmetic and a separate Wilson-interval calculation, without importing the C calculator.
 
-**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names and separate human calculation logs were not supplied. The computational checks below are recorded separately from this collective approval.
+**Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
+
+**Final status:** collective approval recorded; the technical findings have been addressed and their fixes checked. This records the group's acceptance of the final TD3 work. The recalculations below are reproducible computational checks; individual human recalculations and reviewer-to-part assignments are not attributed by this record.
 
 **Version checked:** pre-review checkpoint `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`. The subsequent review commit records these findings. This is a technical completion review, not a claim that a classroom review or push occurred at 15:30.
+
+**Post-review checkpoint:** `363789abf61ca0cd32751fcacb4d09c3bd3dee8e`, containing the technical review records and completed corrections. Collective validation was subsequently recorded at `b05809c013a08788459748d86b205cce040a0d72`.
 
 ## Recomputed items
 
@@ -37,4 +41,4 @@ The earlier baseline at `31d5aaae27ccfa79a8548646be4b9d3e8448884a` used the inco
 
 The observed frequencies refer to the quorum before the proposed additional deterministic check. C correctly says that the check's cost and effectiveness remain unmeasured; the review does not certify production performance or the cheapest admissible deployment.
 
-**Result:** no further numerical correction required in C. The limitations and conditional interpretation are necessary parts of the result, not missing measurements replaced with zero.
+**Conclusion for Part C:** no further numerical correction was identified. The tipping points, Wilson intervals and adverse scenario match the separate recalculation. Collective approval is recorded above. The limitations and conditional interpretation remain necessary parts of the result; missing measurements are not replaced with zero.
