@@ -31,9 +31,9 @@ Optional inputs: `--use-case internal|customer|payout`, `--error-cost USD`, `--a
 |---|---|---|---:|---:|---:|
 | gpt20b-alone | GPT-OSS 20B alone | real | 17 of 20 | 3 of 20 | 0 of 20 |
 | gpt120b-alone | GPT-OSS 120B alone | real | 19 of 20 | 1 of 20 | 0 of 20 |
-| day-model-alone | Day model alone | replay | N/A | N/A | N/A |
+| day-model-alone | Day model alone | replay | 18 of 20 | 2 of 20 | 0 of 20 |
 | quorum-td2-2of3 | TD2 quorum: 120B / Cohere / Qwen | real | 16 of 20 | 0 of 20 | 4 of 20 |
-| quorum-day-2of3 | Day quorum: 120B / 20B / day model | real + replay | N/A | N/A | N/A |
+| quorum-day-2of3 | Day quorum: 120B / 20B / day model | real + replay | 19 of 20 | 1 of 20 | 0 of 20 |
 | routing-td2 | Routing / customer | real | 15 of 20 | 0 of 20 | 5 of 20 |
 
 Every completed row sums to 20. These are the six required configurations. Pending rows have no computed outcome.
@@ -59,7 +59,7 @@ Routing reuses an initial answer if its model belongs to the checking panel. An 
 - Cost of an error, E: **200 USD**.
 - Cost of an abstention, A: **2 USD**.
 - Origin of the assumptions: Lecture 3, slide 31, 'Three use cases, three error costs' ([source PDF](../docs/lectures/cm3-2026-12-11.pdf#page=31)). The group adopts the customer-facing example as educational assumptions; these are not measured business losses.
-- Pair A's cost input: not supplied.
+- Pair A's cost input: td3/configuration-comparison.csv.
 
 For the customer scenario, a wrong revenue figure can trigger a complaint, a refund or a loss of trust. An abstention requires manual handling or delays the answer. These costs describe the consequences of the outcome, separately from the model-call prices. Keep the same scenario and amounts for the modified case.
 
@@ -68,12 +68,12 @@ Actual spend is displayed separately. It is never added to API equivalent. When 
 
 | Configuration | Error/abstention component | API equivalent/question (USD) | Actual spend/question (USD) | Total on API basis/question (USD) |
 |---|---|---:|---:|---:|
-| GPT-OSS 20B alone | (3/20) x E + (0/20) x A = 30 USD | N/A | N/A | N/A |
-| GPT-OSS 120B alone | (1/20) x E + (0/20) x A = 10 USD | N/A | N/A | N/A |
-| Day model alone | pending | N/A | N/A | N/A |
-| TD2 quorum: 120B / Cohere / Qwen | (0/20) x E + (4/20) x A = 0.4 USD | N/A | N/A | N/A |
-| Day quorum: 120B / 20B / day model | pending | N/A | N/A | N/A |
-| Routing / customer | (0/20) x E + (5/20) x A = 0.5 USD | N/A | N/A | N/A |
+| GPT-OSS 20B alone | (3/20) x E + (0/20) x A = 30 USD | 0.00019908 | 0 | 30.00019908 |
+| GPT-OSS 120B alone | (1/20) x E + (0/20) x A = 10 USD | 0.00040114 | 0 | 10.00040114 |
+| Day model alone | (2/20) x E + (0/20) x A = 20 USD | N/A | 0 | N/A |
+| TD2 quorum: 120B / Cohere / Qwen | (0/20) x E + (4/20) x A = 0.4 USD | N/A | 0 | N/A |
+| Day quorum: 120B / 20B / day model | (1/20) x E + (0/20) x A = 10 USD | N/A | 0 | N/A |
+| Routing / customer | (0/20) x E + (5/20) x A = 0.5 USD | N/A | 0 | N/A |
 
 **Recommendation: pending.** No configuration is declared optimal without the new model and the call costs. For a customer figure or payout, the unchecked single-model baselines are comparisons, not admissible final choices: a quorum or deterministic check is needed, including on fallback. A payout also requires the review named in the policy.
 
