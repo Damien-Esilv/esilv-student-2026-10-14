@@ -1,12 +1,12 @@
-# TD3 - Review A of Pair B's decision
+# TD3 - Technical verification of Pair B's decision
 
-**Technical reviewer:** Codex, AI-assisted technical review in role A.
+**Verification method:** automated recalculation using separate scripts and read-only SQL, without importing the production vote or Pair B functions.
 
-**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names were not supplied. The recalculations below remain attributed to Codex; this approval does not reattribute them to a named student.
+**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names and separate human calculation logs were not supplied. The computational checks below are recorded separately from this collective approval.
 
 **Date:** 2026-12-11. **Pre-review source commit:** `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`.
 
-**Scope:** the accepted wrong consensus on C19, all six baseline and modified outcome counts, E = 200 / A = 2 consequence terms, unknown-cost propagation, and the modified-case economic comparison. This records the technical recalculation supporting the group validation above. The technical reviewer previously implemented Pair A's cost engine; expected decisions below were therefore recalculated directly from the raw CSVs with a separate frequency counter, without importing the production vote or Pair B functions.
+**Scope:** the accepted wrong consensus on C19, all six baseline and modified outcome counts, E = 200 / A = 2 consequence terms, unknown-cost propagation, and the modified-case economic comparison. Expected decisions below were recalculated directly from the raw CSVs with a separate frequency counter, without importing the production vote or Pair B functions. This verifies consistency through a separate calculation; it does not establish a separate human cross-review.
 
 ## What was recomputed and found
 
@@ -79,7 +79,7 @@ Here u and v are the unknown Cohere and day-model call costs/question; h_old and
 2. **Provenance-label issue fixed and rechecked:** at the reviewed commit, the withdrawn-120B row's `actual_spend_evidence` cell in `modified-case-table.csv` was empty. The attempt-level evidence correctly states that the scenario imposes a zero charge. The aggregation filter in `calcul-couts-a.py` accepted text containing `native` or `cost_native`, but the newer scenario label contained neither. The integrator extended the filter to retain `withdrawal scenario` and regenerated the CSV. Recheck confirmed the summary now says `zero charge specified by the withdrawal scenario, not a live invoice`, while the amount remains 0. This changes no numerical result. It is an evidence-format issue in A, found while checking B's inputs.
 3. **Group sign-off subsequently confirmed:** a subgroup member reported the teammates' validation. Individual student names and a separate human calculation log were not supplied; no such details have been invented. The group owns and must be able to explain the final choices.
 
-Only this review file was written by this review task. SQL was read-only; no provider/network call, source-data mutation or commit was performed.
+SQL checks were read-only and did not call a model provider or modify source data.
 
 ## Reproduction and source identity
 

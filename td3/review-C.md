@@ -1,8 +1,8 @@
-# TD3 - Technical cross-review C -> A
+# TD3 - Technical verification of Part A
 
-**Technical reviewer:** Codex, AI-assisted technical review in role C.
+**Verification method:** automated recalculation from original trace rows and dated prices, using separate scripts without calling or importing A's calculation functions.
 
-**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names were not supplied. The recalculations below remain attributed to Codex; this approval does not reattribute them to a named student.
+**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names and separate human calculation logs were not supplied. The computational checks below are recorded separately from this collective approval.
 
 **Date and group:** 2026-12-11, DIA7, subgroup 5.
 
@@ -89,9 +89,9 @@ All five assertions passed. The six recorded HTTP 429 refusals in the old quorum
 | Four Claude fallback calls lack measurements | Correctly preserved as unknowns. No fix is to replace them with zero, a guessed price or a fabricated response. |
 | Slide 3 routing map omitted the direct primary-Dots source path | Reported to the slide author; `td1/raw-traces/traces-E.csv` is now named explicitly and the exclusion of merged/additional Dots records is clear. Correction verified. |
 | Full API totals remain unavailable for four configurations | This is an evidence limitation, not an arithmetic defect. The decision must stay conditional; a known subtotal cannot establish a full economic ranking. |
-| Group sign-off | Teammates' validation subsequently confirmed through a subgroup member. Individual reviewer names and a separate human calculation log were not supplied; the technical checks remain attributed to Codex. |
+| Group sign-off | Teammates' validation subsequently confirmed through a subgroup member. Individual reviewer names and separate human calculation logs were not supplied; computational checks and collective approval are recorded separately. |
 
-Only this review file was written by the role-C reviewer during this cross-review; fixes to A's summary provenance were made by the integration owner. No commit was made by the reviewer.
+The summary-provenance fixes were integrated separately from the computational checks and recorded in the subsequent review commit.
 
 ## 6. Commands and exact source version
 

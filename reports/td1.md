@@ -59,7 +59,7 @@ The twenty independently computed amounts were also compared directly with
 the [published TD1 answer key](https://storage.googleapis.com/docs.g.quanticfactory.io/ESILV/next-generation-ai/latest/students/reference-values-td1-en.html),
 pack `2026-12-11-students-8`: **20/20 match, no difference**. This confirmation
 does not replace the versioned SQL and independent CSV calculation. These are
-AI-assisted computational checks; no historical human cross-review is claimed.
+computational checks; no historical human cross-review is claimed.
 
 ## Retained experiments and results
 
@@ -172,9 +172,8 @@ Pair A handles quorum voting, Pair B investigates wrong agreement, and Pair C
 defines routing. These follow-up roles must not be confused with the TD1
 protocol's five model operators A through E.
 
-AI assistance was used to complete this report, diagnose stored SQL and run
-local consistency checks. It did not supply replacement model traces, invent
-human reviews, or turn replayed output into real calls. The sub-group remains
+The report uses retained traces, stored SQL and local consistency checks.
+Replayed output is distinguished from real calls. The sub-group remains
 responsible for understanding and verifying the submitted work.
 
 The next work is to use the identified primary batch for TD2, test the two

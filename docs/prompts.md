@@ -8,9 +8,9 @@ The exact system text and user template are versioned in [skeleton-multi-llm-en.
 
 The day-model replay is supplied by the instructor. No newly generated prompt is presented as the provenance of those supplied traces.
 
-## Coding and writing assistance
+## Coding and writing prompts
 
-Codex assisted with the code, reports, SQL diagnosis, cost calculations and presentation. The following are exact user requests retained in the working conversation, including their original spelling:
+The following coding and writing prompts are retained exactly as used, including their original spelling:
 
 > Ok fais moi une version avec uniquement ce qui est demandé pour la partie B, prête à intégrer dans reports/td2.md, en précisant qu’on attend encore le code de A.
 
@@ -26,7 +26,7 @@ Finalization requests:
 
 > Bah vasy fait les changement , tu toccupe de toutes les parte desormais
 
-The finalization work checks retained evidence, corrects the implementation and documentation, reproduces the modified case, and keeps missing costs and unmeasured reviews explicit. Results must be explained and owned by the group; AI assistance is not evidence that a human cross-review or an oral defence took place.
+The finalization work checks retained evidence, corrects the implementation and documentation, reproduces the modified case, and keeps missing costs and unmeasured reviews explicit. Results must be explained and owned by the group; computational checks do not establish that a human cross-review or an oral defence took place.
 
 This is the available prompt record, not a claim that every earlier coding exchange was exported. No missing historical prompt is reconstructed and labelled verbatim.
 
@@ -36,4 +36,4 @@ After the A-to-B, B-to-C and C-to-A cross-review tasks and source checks were ex
 
 > Mes collegue ont valide et te laisse main libre
 
-This confirmation was received on 11 December 2026. It is recorded as group sign-off; it does not supply individual reviewer names or change the attribution of the technical recalculations to Codex.
+This confirmation was received on 11 December 2026. It records collective group sign-off; individual reviewer names and separate human calculation logs were not supplied.

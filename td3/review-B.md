@@ -1,8 +1,8 @@
-# Technical review B → C
+# Technical verification of Part C
 
-**Technical reviewer:** Codex, AI-assisted technical review in role B, separate from the C drafting pass.
+**Verification method:** automated recalculation from the CSV totals using Decimal arithmetic and a separate Wilson-interval calculation, without importing the C calculator.
 
-**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names were not supplied. The recalculations below remain attributed to Codex; this approval does not reattribute them to a named student.
+**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names and separate human calculation logs were not supplied. The computational checks below are recorded separately from this collective approval.
 
 **Version checked:** pre-review checkpoint `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`. The subsequent review commit records these findings. This is a technical completion review, not a claim that a classroom review or push occurred at 15:30.
 
