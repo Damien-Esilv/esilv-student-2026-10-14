@@ -1,99 +1,112 @@
 # TD 3 - Pair B: outcomes and decision
 
-**Status: preparation in progress. This is not a final recommendation.**
-The use case and its error/abstention costs have been selected. Day-model data, dated prices, Pair A's cost table and Pair C's analysis must be available before finalisation.
+DIA7 — subgroup 5. The six baseline configurations use the retained TD1 batch and the supplied day-model replay. All figures below are rebuilt locally; no new model call is made.
 
-## Reproduce the results
-
-From the repository root:
+## Reproduce
 
 ```powershell
-python td3/calcul-resultats-b.py
-python td3/calcul-resultats-b.py --case C02
-python td3/calcul-resultats-b.py --report td3/decision.md
+python td3/calcul-couts-a.py
+python td3/calcul-resultats-b.py --costs td3/configuration-comparison.csv --report td3/decision.md
+python td3/calcul-resultats-b.py --case C19
+python td3/calcul-resultats-b.py --diagnostic-c19
 ```
 
-The first command prints all outcomes and source lines as JSON. The second prints the evidence for one question. The third rebuilds this report.
-By default these commands use the group's chosen scenario: customer-facing figure, 200 USD per error and 2 USD per abstention, sourced to Lecture 3, slide 31.
-Optional inputs: `--use-case internal|customer|payout`, `--error-cost USD`, `--abstention-cost USD`, `--cost-origin TEXT`, `--costs td3/configuration-comparison.csv`. Changing the scenario or these amounts requires an explicit `--cost-origin`. The simulator's fictional prices are not input costs.
+The report command rebuilds this file. `--case` prints decisions with trace paths and physical CSV start lines. `--diagnostic-c19` executes the two returned SQL queries, the reference and the customer delta in read-only SQLite.
 
-## Sources and counting rule
+## Evidence and counting rules
 
-- [Retained traces](../kit-td1/traces-td1.csv): last real CSV row per provider/model/question, as in Pair A's workshop. This keeps the primary Dots batch and Qwen's retries.
-- [Independent references](../kit-td1/reference-td1.csv), compared only after the decision.
-- [Pair A's vote](../kit-td1/skeleton-multi-llm-en.py) and [workshop panels](../kit-td1/atelier-vote.py).
-- [Routing policy implementation](../kit-td1/atelier-routage.py). Required quorum checks are applied; the first model's answer alone is not the final routing outcome.
-- The optional `td3/traces-day-model.csv` is read as replay evidence without changing the original file. A missing day file is pending evidence, not twenty abstentions.
+- [TD1 traces](../kit-td1/traces-td1.csv), with the [primary Dots batch](../td1/raw-traces/traces-E.csv) explicitly selected; last retained attempt per question/provider/model for decisions. Pair A counts every attempt in that batch, including Qwen retries and access refusals.
+- [Independent reference](../kit-td1/reference-td1.csv): compared only after the vote. The vote never sees it.
+- [Vote implementation](../kit-td1/skeleton-multi-llm-en.py), [fixed panels](../kit-td1/atelier-vote.py), [routing policy](../kit-td1/atelier-routage.py). An absent member stays in the fixed panel; zero is a valid returned value.
+- [Day-model traces](traces-day-model.csv) are supplied replay evidence, not live calls made by the group. The day quorum mixes real TD1 observations and replay.
+- Routing applies the required quorum. A first answer is reused if it belongs to the panel; an extra first model outside that panel remains a counted call. Only the automatic phase is evaluated; a human approval is not simulated.
 
-## Configuration outcomes on the twenty questions
+## Outcomes
 
-| ID for Pair A | Configuration | Nature | Correct | Incorrect | No answer |
-|---|---|---|---:|---:|---:|
-| gpt20b-alone | GPT-OSS 20B alone | real | 17 of 20 | 3 of 20 | 0 of 20 |
-| gpt120b-alone | GPT-OSS 120B alone | real | 19 of 20 | 1 of 20 | 0 of 20 |
-| day-model-alone | Day model alone | replay | 18 of 20 | 2 of 20 | 0 of 20 |
-| quorum-td2-2of3 | TD2 quorum: 120B / Cohere / Qwen | real | 16 of 20 | 0 of 20 | 4 of 20 |
-| quorum-day-2of3 | Day quorum: 120B / 20B / day model | real + replay | 19 of 20 | 1 of 20 | 0 of 20 |
-| routing-td2 | Routing / customer | real | 15 of 20 | 0 of 20 | 5 of 20 |
-
-Every completed row sums to 20. These are the six required configurations. Pending rows have no computed outcome.
-
-### Routing for the selected use case
-
-| Usage | Correct | Incorrect | No answer | Scope |
-|---|---:|---:|---:|---|
-| customer | 15 of 20 | 0 of 20 | 5 of 20 | Required quorum applied |
-
-Routing reuses an initial answer if its model belongs to the checking panel. An extra initial model outside that panel is still a call to count for Pair A. The baseline uses the simulator's declared available primary routes; an unavailable quorum member remains in its denominator.
-
-### Exact cases to verify
-
-- **GPT-OSS 20B alone**: wrong answers: C02, C08, C11; no answer: none.
-- **GPT-OSS 120B alone**: wrong answers: C19; no answer: none.
-- **TD2 quorum: 120B / Cohere / Qwen**: wrong answers: none; no answer: C10, C15, C17, C19.
-- **Routing / customer**: wrong answers: none; no answer: C08, C10, C15, C17, C19.
-
-## Use case and economic decision
-
-- Selected use case: **Revenue figure displayed to a business customer (online shop)**.
-- Cost of an error, E: **200 USD**.
-- Cost of an abstention, A: **2 USD**.
-- Origin of the assumptions: Lecture 3, slide 31, 'Three use cases, three error costs' ([source PDF](../docs/lectures/cm3-2026-12-11.pdf#page=31)). The group adopts the customer-facing example as educational assumptions; these are not measured business losses.
-- Pair A's cost input: td3/configuration-comparison.csv.
-
-For the customer scenario, a wrong revenue figure can trigger a complaint, a refund or a loss of trust. An abstention requires manual handling or delays the answer. These costs describe the consequences of the outcome, separately from the model-call prices. Keep the same scenario and amounts for the modified case.
-
-**Formula:** total cost per question = API-equivalent call cost per question + (wrong answers / 20) x E + (no answer / 20) x A.
-Actual spend is displayed separately. It is never added to API equivalent. When the call cost is missing, the total is N/A even if the error/abstention component is known.
-
-| Configuration | Error/abstention component | API equivalent/question (USD) | Actual spend/question (USD) | Total on API basis/question (USD) |
+| Configuration | Nature | Correct | Wrong | Abstention |
 |---|---|---:|---:|---:|
-| GPT-OSS 20B alone | (3/20) x E + (0/20) x A = 30 USD | 0.00019908 | 0 | 30.00019908 |
-| GPT-OSS 120B alone | (1/20) x E + (0/20) x A = 10 USD | 0.00040114 | 0 | 10.00040114 |
-| Day model alone | (2/20) x E + (0/20) x A = 20 USD | N/A | 0 | N/A |
-| TD2 quorum: 120B / Cohere / Qwen | (0/20) x E + (4/20) x A = 0.4 USD | N/A | 0 | N/A |
-| Day quorum: 120B / 20B / day model | (1/20) x E + (0/20) x A = 10 USD | N/A | 0 | N/A |
-| Routing / customer | (0/20) x E + (5/20) x A = 0.5 USD | N/A | 0 | N/A |
+| GPT-OSS 20B alone | real | 17 | 3 | 0 |
+| GPT-OSS 120B alone | real | 19 | 1 | 0 |
+| Day model alone | replay | 18 | 2 | 0 |
+| TD2 quorum: 120B / Cohere / Qwen | real | 16 | 0 | 4 |
+| Day quorum: 120B / 20B / day model | real + replay | 19 | 1 | 0 |
+| Routing / customer | real | 15 | 0 | 5 |
 
-**Recommendation: pending.** No configuration is declared optimal without the new model and the call costs. For a customer figure or payout, the unchecked single-model baselines are comparisons, not admissible final choices: a quorum or deterministic check is needed, including on fallback. A payout also requires the review named in the policy.
+Each completed row classifies all twenty questions. Counts are observed outcomes, not population probabilities.
 
-Pair A can use the IDs in the first table in its `configuration` column. Supported cost columns: `api_equivalent_per_question_usd_ex_tax` (or `api_equivalent_usd_ex_tax`, divided by 20), and `actual_spend_usd_ex_tax` (divided by 20). Pair A must retain the dated prices and evidence.
+- **GPT-OSS 20B alone**: wrong: C02, C08, C11; abstention: none.
+- **GPT-OSS 120B alone**: wrong: C19; abstention: none.
+- **Day model alone**: wrong: C18, C19; abstention: none.
+- **TD2 quorum: 120B / Cohere / Qwen**: wrong: none; abstention: C10, C15, C17, C19.
+- **Day quorum: 120B / 20B / day model**: wrong: C19; abstention: none.
+- **Routing / customer**: wrong: none; abstention: C08, C10, C15, C17, C19.
 
-## Three slides
+## Use case and economic comparison
 
-The [three-slide draft](slides-b.pptx) presents: (1) the five-model matrix with the day-model column pending and failure causes; (2) quorum outcomes and C02; (3) the decision inputs still needed. Add the day model and dated prices, then Pair A's costs and Pair C's tipping point, 95% interval and limits before presenting it as final.
+**Use case:** Revenue figure displayed to a business customer (online shop). **E = 200 USD per wrong answer; A = 2 USD per abstention.**
+Origin: Lecture 3, slide 31, 'Three use cases, three error costs' ([source PDF](../docs/lectures/cm3-2026-12-11.pdf#page=31)). The group adopts the customer-facing example as educational assumptions; these are not measured business losses.
 
-**C02:** 20B and Cohere both return 0; the reference is 590320 cents. The 2/3 and 3/5 panels return 590320 with two and three votes. This is a shared wrong answer outvoted by both panels, not an observed wrong majority. See [the TD2 analysis](../reports/td2.md) and [the executed SQL diagnostic](../td2/B-consensus/diagnostic-c02.sql).
+The customer example gives an error a larger consequence than a delayed/manual answer. These are explicit educational assumptions, not invoices or estimated losses from a real business. They stay unchanged in the modified case.
 
-## Work that needs other inputs
+`Total/question = call cost/question + (wrong/20) × E + (abstentions/20) × A`.
+API-equivalent cost uses the dated paid-route prices. Actual spend is a separate measure; it is never added to API equivalent. A missing call cost makes the complete API-basis total N/A, even when the consequence terms are known.
 
-- Receive the four day files: `day-prices.csv`, `traces-day-model.csv`, its JSONL copy and `modified-case-en.md`, as provided by the instructor.
-- Receive Pair A's cost table and Pair C's analysis. The use case, E, A and their origin are already fixed.
-- For slide 2, check the completed day-model panels for an accepted wrong consensus. C02 shows a shared wrong answer, but neither TD2 quorum accepts it; it must not be presented as the accepted wrong-consensus case requested by the brief.
-- Cross-review Pair C's tipping point and write `review-B.md` only after a real recalculation, with reviewers, findings and any fixes.
-- For the modified case, keep the same use case, E and A; compare at least three new totals from Pair A's second table and explain the decision change.
-- Add the completed B contribution to `reports/td3.md` and the final slide evidence.
+| Configuration | Error + abstention loss / question (USD) | API equivalent / question (USD) | Actual spend / question (USD) | Total on API basis / question (USD) |
+|---|---:|---:|---:|---:|---:|
+| GPT-OSS 20B alone | 30 | 0.000199081 | N/A | 30.000199081 |
+| GPT-OSS 120B alone | 10 | 0.000401143 | N/A | 10.000401143 |
+| Day model alone | 20 | N/A | 0 | N/A |
+| TD2 quorum: 120B / Cohere / Qwen | 0.4 | N/A | N/A | N/A |
+| Day quorum: 120B / 20B / day model | 10 | N/A | N/A | N/A |
+| Routing / customer | 0.5 | N/A | N/A | N/A |
 
-## Limits
+The source is [Pair A's configuration table](configuration-comparison.csv). Full API costs are unknown for the exact Cohere, Dots and day-model paid equivalents. A priced subtotal is not their full cost.
 
-These are observations on this retained twenty-question batch, not a population error rate. Questions are not independent or sampled from real traffic. SQL references exist only on this test bench. The new model is replayed, and no new provider call is made by this script. Zero observed quorum errors does not guarantee correctness on new questions.
+## Decision and required check
+
+**Retain the TD2 2-of-3 panel as a conditional baseline, with an independent deterministic check before a customer figure is released.** If the quorum is absent or the check disagrees, abstain and send the request for manual handling. Apply the same check to any fallback. On this test bench the reference SQL/CSV can perform that check; a deployment needs its own trusted calculation.
+
+This is an operational recommendation, not a proved cheapest configuration. The measured panel has 0 wrong answers and 4 abstentions; routing has 0 and 5, while 120B alone has 1 wrong answer. At E = 200 and A = 2 their consequence terms are respectively 0.40, 0.50 and 10 USD/question. An unchecked single-model figure is not a suitable final customer route.
+
+Let **u** be the unknown Cohere API-equivalent cost per question in the old quorum, and **h** the incremental cost of the proposed deterministic check. The observed-outcome comparison is:
+
+- 120B alone: `0.000401143 + E/20`.
+- Old quorum plus proposed check: `0.001411263 + u + h + 4A/20`.
+- At A = 2: `E* = 8.0202024 + 20(u+h)`; 8.02 USD is only the lower-bound threshold obtained with u = h = 0.
+- At E = 200 the old quorum is cheaper than that unchecked comparator only if `u+h < 9.59898988 USD/question`. This is not a comparison of two validated deployment policies.
+
+The extra check is proposed, not a seventh measured configuration. Its implementation cost, extra abstentions and effectiveness beyond this batch have not been measured. [Pair C's analysis](analysis.md) keeps those limitations and tests sampling uncertainty. Even 0/20 observed errors has a Wilson 95% upper limit of about 16.1%; the advantage does not survive every uncertainty scenario.
+
+## Accepted wrong consensus: C19
+
+In the new 2-of-3 panel, GPT-120B and Ling return **0**; GPT-20B returns **1990**. The panel accepts 0 with two votes, while the independent reference is **1990 cents excluding VAT**. This demonstrates that two matching outputs can share a SQL mistake.
+
+Both wrong queries restrict birth date to exactly `2001-09-25`. Completed age 25 on `2026-09-25` requires `birth_date > '2000-09-25' AND birth_date <= '2001-09-25'`. The equality excludes C002, born `2001-09-24`; the missing September product-D revenue is exactly **1990 cents**.
+
+The diagnostic command above prints the complete faulty queries and reference query with their values. Its delta query is:
+
+```sql
+SELECT c.customer_id, c.birth_date,
+       SUM(o.quantity_product * p.price) AS revenue_cents
+FROM orders AS o
+JOIN customers AS c ON c.customer_id = o.customer_id
+JOIN product AS p ON p.product_id = o.product_id
+WHERE o.date >= '2026-09-01 00:00:00' AND o.date < '2026-10-01 00:00:00'
+  AND p.product_id = 'd'
+  AND c.birth_date > '2000-09-25' AND c.birth_date <= '2001-09-25'
+  AND c.birth_date <> '2001-09-25'
+GROUP BY c.customer_id, c.birth_date
+ORDER BY c.customer_id;
+```
+
+Observed delta: `C002 | 2001-09-24 | 1990`. Sources: [120B trace](../kit-td1/traces-td1.csv), C19, physical line 767; [day trace](traces-day-model.csv), C19, line 114; [reference](../kit-td1/reference-td1.csv), C19, line 20. The analysed evidence is the returned SQL, not the models' private reasoning.
+
+C02 remains the TD2 example of a shared wrong answer (20B and Cohere both 0, reference 590320), but both TD2 panels reject that wrong value. It is not labelled an accepted wrong majority; see [TD2 report](../reports/td2.md).
+
+## Integration and limits
+
+The [three slides](slides-b.pptx) contain the six-model matrix, C19 with quorum outcomes, and the economic comparison with uncertainty. [Slide 3 sources](slide3-sources.md) connect each displayed number to its calculation. The [modified-case decision](modified-case.md) preserves this baseline and the same E/A assumptions.
+
+Only twenty, related course questions are evaluated. The day model is replayed. Known references validate this benchmark, not arbitrary future requests. No zero-error guarantee, complete ranking of N/A costs, unmeasured human review, or actual deployment performance is inferred.
+
+Technical cross-review and any unconfirmed human sign-off are recorded explicitly in [review-A.md](review-A.md), [review-B.md](review-B.md), and [review-C.md](review-C.md).

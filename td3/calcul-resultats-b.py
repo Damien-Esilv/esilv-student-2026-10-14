@@ -8,6 +8,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import sqlite3
 from decimal import Decimal
 from pathlib import Path
 import sys
@@ -73,7 +74,10 @@ def build(use_case=None, day_path=None):
             for r in read_csv(ROOT / "kit-td1/reference-td1.csv")}
     if set(refs) != set(CASES):
         raise ValueError("The reference must contain exactly C01-C20.")
-    rows = read_csv(ROOT / "kit-td1/traces-td1.csv")
+    # Pin the primary Dots batch: CSV concatenation order must not select a rerun.
+    rows = [r for r in read_csv(ROOT / "kit-td1/traces-td1.csv")
+            if r["model_requested"] != "dots-studio/dots-3-note-preview:free"]
+    rows += read_csv(ROOT / "td1/raw-traces/traces-E.csv")
     selected = {}
     for row in rows:
         if row["nature"] == "real":
@@ -197,10 +201,8 @@ def add_costs(data, path, error_cost, abstention_cost):
         costs = {r["configuration"]: r for r in read_csv(path)}
     for key, config in data["configurations"].items():
         row = costs.get(key, {})
-        api = amount(row.get("api_equivalent_per_question_usd_ex_tax"))
-        if api is None:
-            total = amount(row.get("api_equivalent_usd_ex_tax"))
-            api = total / 20 if total is not None else None
+        total = amount(row.get("api_equivalent_usd_ex_tax"))
+        api = total / 20 if total is not None else amount(row.get("api_equivalent_per_question_usd_ex_tax"))
         spend = amount(row.get("actual_spend_usd_ex_tax"))
         spend = spend / 20 if spend is not None else None
         penalty = None
@@ -218,147 +220,108 @@ def display(value):
     return "N/A" if value is None else str(value)
 
 
+def diagnostic_c19():
+    """Re-execute the returned SQL and isolate the omitted customer, read-only."""
+    sources = [ROOT / "kit-td1/traces-td1.csv", ROOT / "td3/traces-day-model.csv"]
+    models = {"openai/gpt-oss-120b", "inclusionai/ling-3.0-flash-sante:free"}
+    selected = {}
+    for path in sources:
+        for row in read_csv(path):
+            if row["case_id"] == "C19" and row["model_requested"] in models:
+                selected[row["model_requested"]] = row
+    reference = next(r for r in read_csv(ROOT / "kit-td1/reference-td1.csv") if r["case_id"] == "C19")
+    delta_sql = """SELECT c.customer_id, c.birth_date,
+       SUM(o.quantity_product * p.price) AS revenue_cents
+FROM orders AS o
+JOIN customers AS c ON c.customer_id = o.customer_id
+JOIN product AS p ON p.product_id = o.product_id
+WHERE o.date >= '2026-09-01 00:00:00' AND o.date < '2026-10-01 00:00:00'
+  AND p.product_id = 'd'
+  AND c.birth_date > '2000-09-25' AND c.birth_date <= '2001-09-25'
+  AND c.birth_date <> '2001-09-25'
+GROUP BY c.customer_id, c.birth_date
+ORDER BY c.customer_id;"""
+    with sqlite3.connect((ROOT / "kit-td1/data/boutique.sqlite").as_uri() + "?mode=ro", uri=True) as db:
+        db.execute("PRAGMA query_only=ON")
+        faulty = []
+        for model, row in selected.items():
+            faulty.append(dict(model=model, sql=row["sql"], value=db.execute(row["sql"]).fetchone()[0],
+                               source=row["source_file"], line=row["source_line"]))
+        correct = db.execute(reference["sql"]).fetchone()[0]
+        delta = [dict(customer_id=r[0], birth_date=r[1], revenue_cents=r[2])
+                 for r in db.execute(delta_sql)]
+    if len(faulty) != 2 or correct != int(reference["revenue_cents"]):
+        raise ValueError("C19 diagnostic evidence is incomplete or disagrees with the reference")
+    if any(correct - f["value"] != sum(r["revenue_cents"] for r in delta) for f in faulty):
+        raise ValueError("The customer delta does not explain both faulty queries")
+    return dict(reference=correct, reference_sql=reference["sql"], faulty=faulty,
+                delta_sql=delta_sql, omitted_customers=delta)
+
+
 def make_report(data, cost_file, origin):
     lines = [
-        "# TD 3 - Pair B: outcomes and decision",
-        "",
-        "**Status: preparation in progress. This is not a final recommendation.**",
-        "The use case and its error/abstention costs have been selected. "
-        "Day-model data, dated prices, Pair A's cost table and Pair C's analysis "
-        "must be available before finalisation.",
-        "",
-        "## Reproduce the results",
-        "",
-        "From the repository root:",
-        "",
-        "```powershell",
-        "python td3/calcul-resultats-b.py",
-        "python td3/calcul-resultats-b.py --case C02",
-        "python td3/calcul-resultats-b.py --report td3/decision.md",
-        "```",
-        "",
-        "The first command prints all outcomes and source lines as JSON. "
-        "The second prints the evidence for one question. The third rebuilds this report.",
-        "By default these commands use the group's chosen scenario: customer-facing figure, "
-        "200 USD per error and 2 USD per abstention, sourced to Lecture 3, slide 31.",
-        "Optional inputs: `--use-case internal|customer|payout`, `--error-cost USD`, "
-        "`--abstention-cost USD`, `--cost-origin TEXT`, `--costs td3/configuration-comparison.csv`. "
-        "Changing the scenario or these amounts requires an explicit `--cost-origin`. "
-        "The simulator's fictional prices are not input costs.",
-        "",
-        "## Sources and counting rule",
-        "",
-        "- [Retained traces](../kit-td1/traces-td1.csv): last real CSV row per provider/model/question, "
-        "as in Pair A's workshop. This keeps the primary Dots batch and Qwen's retries.",
-        "- [Independent references](../kit-td1/reference-td1.csv), compared only after the decision.",
-        "- [Pair A's vote](../kit-td1/skeleton-multi-llm-en.py) and [workshop panels](../kit-td1/atelier-vote.py).",
-        "- [Routing policy implementation](../kit-td1/atelier-routage.py). Required quorum checks are applied; "
-        "the first model's answer alone is not the final routing outcome.",
-        "- The optional `td3/traces-day-model.csv` is read as replay evidence without changing the original file. "
-        "A missing day file is pending evidence, not twenty abstentions.",
-        "",
-        "## Configuration outcomes on the twenty questions",
-        "",
-        "| ID for Pair A | Configuration | Nature | Correct | Incorrect | No answer |",
-        "|---|---|---|---:|---:|---:|",
+        "# TD 3 - Pair B: outcomes and decision", "",
+        "DIA7 — subgroup 5. The six baseline configurations use the retained TD1 batch and the supplied day-model replay. All figures below are rebuilt locally; no new model call is made.", "",
+        "## Reproduce", "", "```powershell",
+        "python td3/calcul-couts-a.py",
+        "python td3/calcul-resultats-b.py --costs td3/configuration-comparison.csv --report td3/decision.md",
+        "python td3/calcul-resultats-b.py --case C19",
+        "python td3/calcul-resultats-b.py --diagnostic-c19", "```", "",
+        "The report command rebuilds this file. `--case` prints decisions with trace paths and physical CSV start lines. `--diagnostic-c19` executes the two returned SQL queries, the reference and the customer delta in read-only SQLite.", "",
+        "## Evidence and counting rules", "",
+        "- [TD1 traces](../kit-td1/traces-td1.csv), with the [primary Dots batch](../td1/raw-traces/traces-E.csv) explicitly selected; last retained attempt per question/provider/model for decisions. Pair A counts every attempt in that batch, including Qwen retries and access refusals.",
+        "- [Independent reference](../kit-td1/reference-td1.csv): compared only after the vote. The vote never sees it.",
+        "- [Vote implementation](../kit-td1/skeleton-multi-llm-en.py), [fixed panels](../kit-td1/atelier-vote.py), [routing policy](../kit-td1/atelier-routage.py). An absent member stays in the fixed panel; zero is a valid returned value.",
+        "- [Day-model traces](traces-day-model.csv) are supplied replay evidence, not live calls made by the group. The day quorum mixes real TD1 observations and replay.",
+        "- Routing applies the required quorum. A first answer is reused if it belongs to the panel; an extra first model outside that panel remains a counted call. Only the automatic phase is evaluated; a human approval is not simulated.", "",
+        "## Outcomes", "",
+        "| Configuration | Nature | Correct | Wrong | Abstention |",
+        "|---|---|---:|---:|---:|",
     ]
-    for key, c in data["configurations"].items():
-        counts = ["N/A" if c[name] is None else f"{c[name]} of 20"
-                  for name in ("correct", "incorrect", "abstentions")]
-        lines.append(f"| {key} | {c['label']} | {c['nature']} | {' | '.join(counts)} |")
-    lines += ["", "Every completed row sums to 20. These are the six required configurations. "
-              "Pending rows have no computed outcome.",
-              "", "### Routing for the selected use case", "",
-              "| Usage | Correct | Incorrect | No answer | Scope |",
-              "|---|---:|---:|---:|---|"]
-    for usage,c in data["routing_scenarios"].items():
-        if data["use_case"] and usage != data["use_case"]:
-            continue
-        scope = "Automatic phase only; human review is not evidenced" if usage == "payout" else "Required quorum applied"
-        lines.append(f"| {usage} | {c['correct']} of 20 | {c['incorrect']} of 20 | "
-                     f"{c['abstentions']} of 20 | {scope} |")
-    lines += ["", "Routing reuses an initial answer if its model belongs to the checking panel. "
-              "An extra initial model outside that panel is still a call to count for Pair A. "
-              "The baseline uses the simulator's declared available primary routes; an unavailable "
-              "quorum member remains in its denominator.",
-              "", "### Exact cases to verify", ""]
-    for key in ("gpt20b-alone","gpt120b-alone","quorum-td2-2of3","routing-td2"):
-        c=data["configurations"][key]
-        if c["pending"]:
-            continue
-        wrong=", ".join(r["case"] for r in c["cases"] if r["status"]=="incorrect") or "none"
-        absent=", ".join(r["case"] for r in c["cases"] if r["status"]=="abstention") or "none"
-        lines.append(f"- **{c['label']}**: wrong answers: {wrong}; no answer: {absent}.")
-    lines += ["", "## Use case and economic decision", "",
-              f"- Selected use case: **{USE_CASE_LABELS.get(data['use_case'], 'not yet selected by the group')}**.",
-              f"- Cost of an error, E: **{display(data['error_cost_usd'])} USD**.",
-              f"- Cost of an abstention, A: **{display(data['abstention_cost_usd'])} USD**.",
-              f"- Origin of the assumptions: {origin or 'not yet supplied; the course example is not an imposed value'}.",
-              f"- Pair A's cost input: {cost_file or 'not supplied'}.",
-              "",
-              ("For the customer scenario, a wrong revenue figure can trigger a complaint, "
-               "a refund or a loss of trust. " if data['use_case'] == 'customer' else "")
-              + "An abstention requires manual handling or delays the answer. "
-              "These costs describe the consequences of the outcome, separately from the model-call prices. "
-              "Keep the same scenario and amounts for the modified case.",
-              "",
-              "**Formula:** total cost per question = API-equivalent call cost per question "
-              "+ (wrong answers / 20) x E + (no answer / 20) x A.",
-              "Actual spend is displayed separately. It is never added to API equivalent. "
-              "When the call cost is missing, the total is N/A even if the error/abstention component is known.",
-              "",
-              "| Configuration | Error/abstention component | API equivalent/question (USD) | "
-              "Actual spend/question (USD) | Total on API basis/question (USD) |",
-              "|---|---|---:|---:|---:|"]
     for c in data["configurations"].values():
-        term="pending" if c["pending"] else f"({c['incorrect']}/20) x E + ({c['abstentions']}/20) x A"
-        if c["error_and_abstention_cost_per_question"] is not None:
-            term += f" = {c['error_and_abstention_cost_per_question']} USD"
-        lines.append(f"| {c['label']} | {term} | {display(c['api_equivalent_per_question'])} | "
-                     f"{display(c['actual_spend_per_question'])} | {display(c['total_api_basis_per_question'])} |")
-    lines += ["", "**Recommendation: pending.** No configuration is declared optimal without the "
-              "new model and the call costs. For a customer figure or payout, the unchecked "
-              "single-model baselines are comparisons, not admissible final choices: a quorum or deterministic "
-              "check is needed, including on fallback. A payout also requires the review named in the policy.",
-              "",
-              "Pair A can use the IDs in the first table in its `configuration` column. Supported cost columns: "
-              "`api_equivalent_per_question_usd_ex_tax` (or `api_equivalent_usd_ex_tax`, divided by 20), "
-              "and `actual_spend_usd_ex_tax` (divided by 20). Pair A must retain the dated prices and evidence.",
-              "",
-              "## Three slides",
-              "",
-              "The [three-slide draft](slides-b.pptx) presents: (1) the five-model matrix with the day-model "
-              "column pending and failure causes; (2) quorum outcomes and C02; (3) the decision inputs still "
-              "needed. Add the day model and dated prices, then Pair A's costs and Pair C's tipping point, "
-              "95% interval and limits before presenting it as final.",
-              "",
-              "**C02:** 20B and Cohere both return 0; the reference is 590320 cents. "
-              "The 2/3 and 3/5 panels return 590320 with two and three votes. This is a shared wrong answer "
-              "outvoted by both panels, not an observed wrong majority. "
-              "See [the TD2 analysis](../reports/td2.md) and [the executed SQL diagnostic](../td2/B-consensus/diagnostic-c02.sql).",
-              "",
-              "## Work that needs other inputs",
-              "",
-              "- Receive the four day files: `day-prices.csv`, `traces-day-model.csv`, its JSONL copy "
-              "and `modified-case-en.md`, as provided by the instructor.",
-              "- Receive Pair A's cost table and Pair C's analysis. The use case, E, A and their origin are already fixed.",
-              "- For slide 2, check the completed day-model panels for an accepted wrong consensus. "
-              "C02 shows a shared wrong answer, but neither TD2 quorum accepts it; "
-              "it must not be presented as the accepted wrong-consensus case requested by the brief.",
-              "- Cross-review Pair C's tipping point and write `review-B.md` only after a real recalculation, "
-              "with reviewers, findings and any fixes.",
-              "- For the modified case, keep the same use case, E and A; compare at least three new totals "
-              "from Pair A's second table and explain the decision change.",
-              "- Add the completed B contribution to `reports/td3.md` and the final slide evidence.",
-              "",
-              "## Limits",
-              "",
-              "These are observations on this retained twenty-question batch, not a population error rate. "
-              "Questions are not independent or sampled from real traffic. SQL references exist only on this "
-              "test bench. The new model is replayed, and no new provider call is made by this script. "
-              "Zero observed quorum errors does not guarantee correctness on new questions.",
+        lines.append(f"| {c['label']} | {c['nature']} | {display(c['correct'])} | {display(c['incorrect'])} | {display(c['abstentions'])} |")
+    lines += ["", "Each completed row classifies all twenty questions. Counts are observed outcomes, not population probabilities.", ""]
+    for c in data["configurations"].values():
+        if not c["pending"]:
+            wrong = ", ".join(r["case"] for r in c["cases"] if r["status"] == "incorrect") or "none"
+            absent = ", ".join(r["case"] for r in c["cases"] if r["status"] == "abstention") or "none"
+            lines.append(f"- **{c['label']}**: wrong: {wrong}; abstention: {absent}.")
+    lines += ["", "## Use case and economic comparison", "",
+        f"**Use case:** {USE_CASE_LABELS[data['use_case']]}. **E = {data['error_cost_usd']} USD per wrong answer; A = {data['abstention_cost_usd']} USD per abstention.**",
+        f"Origin: {origin}.", "",
+        "The customer example gives an error a larger consequence than a delayed/manual answer. These are explicit educational assumptions, not invoices or estimated losses from a real business. They stay unchanged in the modified case.", "",
+        "`Total/question = call cost/question + (wrong/20) × E + (abstentions/20) × A`.",
+        "API-equivalent cost uses the dated paid-route prices. Actual spend is a separate measure; it is never added to API equivalent. A missing call cost makes the complete API-basis total N/A, even when the consequence terms are known.", "",
+        "| Configuration | Error + abstention loss / question (USD) | API equivalent / question (USD) | Actual spend / question (USD) | Total on API basis / question (USD) |",
+        "|---|---:|---:|---:|---:|---:|"]
+    for c in data["configurations"].values():
+        lines.append(f"| {c['label']} | {display(c['error_and_abstention_cost_per_question'])} | {display(c['api_equivalent_per_question'])} | {display(c['actual_spend_per_question'])} | {display(c['total_api_basis_per_question'])} |")
+    lines += ["", "The source is [Pair A's configuration table](configuration-comparison.csv). Full API costs are unknown for the exact Cohere, Dots and day-model paid equivalents. A priced subtotal is not their full cost.", "",
+        "## Decision and required check", ""]
+    if data["use_case"] == "customer" and data["error_cost_usd"] == DEFAULT_ERROR_COST and data["abstention_cost_usd"] == DEFAULT_ABSTENTION_COST:
+        lines += [
+        "**Retain the TD2 2-of-3 panel as a conditional baseline, with an independent deterministic check before a customer figure is released.** If the quorum is absent or the check disagrees, abstain and send the request for manual handling. Apply the same check to any fallback. On this test bench the reference SQL/CSV can perform that check; a deployment needs its own trusted calculation.", "",
+        "This is an operational recommendation, not a proved cheapest configuration. The measured panel has 0 wrong answers and 4 abstentions; routing has 0 and 5, while 120B alone has 1 wrong answer. At E = 200 and A = 2 their consequence terms are respectively 0.40, 0.50 and 10 USD/question. An unchecked single-model figure is not a suitable final customer route.", "",
+        "Let **u** be the unknown Cohere API-equivalent cost per question in the old quorum, and **h** the incremental cost of the proposed deterministic check. The observed-outcome comparison is:", "",
+        "- 120B alone: `0.000401143 + E/20`.",
+        "- Old quorum plus proposed check: `0.001411263 + u + h + 4A/20`.",
+        "- At A = 2: `E* = 8.0202024 + 20(u+h)`; 8.02 USD is only the lower-bound threshold obtained with u = h = 0.",
+        "- At E = 200 the old quorum is cheaper than that unchecked comparator only if `u+h < 9.59898988 USD/question`. This is not a comparison of two validated deployment policies.", "",
+        "The extra check is proposed, not a seventh measured configuration. Its implementation cost, extra abstentions and effectiveness beyond this batch have not been measured. [Pair C's analysis](analysis.md) keeps those limitations and tests sampling uncertainty. Even 0/20 observed errors has a Wilson 95% upper limit of about 16.1%; the advantage does not survive every uncertainty scenario."]
+    else:
+        lines.append("This is an alternative scenario calculation. The published customer recommendation and its tipping point must not be copied to this scenario without recomputation and a matching required-check policy.")
+    lines += ["", "## Accepted wrong consensus: C19", "",
+        "In the new 2-of-3 panel, GPT-120B and Ling return **0**; GPT-20B returns **1990**. The panel accepts 0 with two votes, while the independent reference is **1990 cents excluding VAT**. This demonstrates that two matching outputs can share a SQL mistake.", "",
+        "Both wrong queries restrict birth date to exactly `2001-09-25`. Completed age 25 on `2026-09-25` requires `birth_date > '2000-09-25' AND birth_date <= '2001-09-25'`. The equality excludes C002, born `2001-09-24`; the missing September product-D revenue is exactly **1990 cents**.", "",
+        "The diagnostic command above prints the complete faulty queries and reference query with their values. Its delta query is:", "", "```sql", diagnostic_c19()["delta_sql"], "```", "",
+        "Observed delta: `C002 | 2001-09-24 | 1990`. Sources: [120B trace](../kit-td1/traces-td1.csv), C19, physical line 767; [day trace](traces-day-model.csv), C19, line 114; [reference](../kit-td1/reference-td1.csv), C19, line 20. The analysed evidence is the returned SQL, not the models' private reasoning.", "",
+        "C02 remains the TD2 example of a shared wrong answer (20B and Cohere both 0, reference 590320), but both TD2 panels reject that wrong value. It is not labelled an accepted wrong majority; see [TD2 report](../reports/td2.md).", "",
+        "## Integration and limits", "",
+        "The [three slides](slides-b.pptx) contain the six-model matrix, C19 with quorum outcomes, and the economic comparison with uncertainty. [Slide 3 sources](slide3-sources.md) connect each displayed number to its calculation. The [modified-case decision](modified-case.md) preserves this baseline and the same E/A assumptions.", "",
+        "Only twenty, related course questions are evaluated. The day model is replayed. Known references validate this benchmark, not arbitrary future requests. No zero-error guarantee, complete ranking of N/A costs, unmeasured human review, or actual deployment performance is inferred.", "",
+        "Technical cross-review and any unconfirmed human sign-off are recorded explicitly in [review-A.md](review-A.md), [review-B.md](review-B.md), and [review-C.md](review-C.md).",
     ]
-    return "\n".join(lines)+"\n"
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -367,11 +330,15 @@ def main():
     parser.add_argument("--error-cost")
     parser.add_argument("--abstention-cost")
     parser.add_argument("--cost-origin")
-    parser.add_argument("--costs", type=Path)
+    parser.add_argument("--costs", type=Path, default=ROOT/"td3/configuration-comparison.csv")
     parser.add_argument("--day-traces", type=Path, default=ROOT/"td3/traces-day-model.csv")
     parser.add_argument("--case", choices=CASES)
+    parser.add_argument("--diagnostic-c19", action="store_true")
     parser.add_argument("--report", type=Path)
     args=parser.parse_args()
+    if args.diagnostic_c19:
+        print(json.dumps(diagnostic_c19(), indent=2))
+        return
     e=amount(args.error_cost if args.error_cost is not None else DEFAULT_ERROR_COST)
     a=amount(args.abstention_cost if args.abstention_cost is not None else DEFAULT_ABSTENTION_COST)
     if (args.use_case != DEFAULT_USE_CASE or e != DEFAULT_ERROR_COST or a != DEFAULT_ABSTENTION_COST) and not args.cost_origin:

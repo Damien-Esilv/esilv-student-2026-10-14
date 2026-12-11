@@ -13,13 +13,34 @@
 | `calcul-resultats-b.py` | Pair B | Reproduces outcomes on `C01`–`C20`, applies use-case costs, and builds `decision.md` |
 | `decision.md` | Pair B | Use-case decision report (`customer`, $E = 200$ USD, $A = 2$ USD) |
 | `slides-b.pptx` | Pair B | Three-slide presentation |
+| `analysis.md`, `calcul-analyse-c.py` | Pair C | Conditional tipping points, Wilson intervals and sensitivity scenarios |
+| `calcul-cas-modifie.py` | Integration | Reuses the same vote/routing contracts with 120B withdrawn |
+| `modified-case-table.csv`, `modified-case-cost-calculation.csv` | Integration | Second six-configuration table and per-attempt evidence; baseline retained separately |
+| `modified-case.md` | Integration | New decision at the same E/A, six line-by-line changes and cost difference |
+| `slide3-sources.md` | Pair B | Each displayed figure linked to its calculation, traces and prices |
+| `review-A.md`, `review-B.md`, `review-C.md` | Technical review | Actual recomputations, findings and fixes; human validation status stated honestly |
+| `../reports/td3.md` | Subgroup | Consolidated session report and limitations |
 
 ## Rebuild from Repository Root
 
-```bash
-python3 td3/calcul-couts-a.py
-python3 td3/calcul-resultats-b.py --costs td3/configuration-comparison.csv --report td3/decision.md
+```powershell
+python td3/calcul-couts-a.py
+python td3/calcul-resultats-b.py --costs td3/configuration-comparison.csv --report td3/decision.md
+python td3/calcul-resultats-b.py --diagnostic-c19
+python td3/calcul-analyse-c.py
+python td3/calcul-cas-modifie.py --report td3/modified-case.md
 ```
+
+Python 3 and its standard library are sufficient. These are local calculations; no API key or provider request is needed. A prints/rebuilds the baseline CSVs; B rebuilds the decision and exposes the C19 SQL diagnostic; C prints the threshold/uncertainty JSON; the last command creates the two modified-case CSVs and decision report. The supplied day files are read, never overwritten. On systems where the command is `python3`, substitute it for `python`.
+
+## Cost and scope conventions
+
+- The baseline selects the primary Dots batch in `td1/raw-traces/traces-E.csv`, retaining all relevant attempts; the extra Dots run remains archived but is not mixed into this batch.
+- Successful executions with wrong numbers still consume tokens. Proven pre-answer HTTP 429/404 refusals count as attempts with zero API cost. Missing counters or unknown execution status remain unknown.
+- Coverage is **costed attempts / attempts with known usage**, not accuracy. The whole cost remains N/A when an answered route lacks an exact-model paid comparator; show only the explicitly labelled known subtotal.
+- API-equivalent cost and actual spend are separate. A missing Groq `cost_native` plus a generic Free-plan documentation link does not prove that the account paid zero. Those actual-spend aggregates are N/A. Explicit native zeros on the supplied OpenRouter rows remain zero; this does not establish a paid-route equivalent.
+- The old quorum and routing contain real TD1 observations. The day-model row is replay; the new quorum is real + replay. The modified case is a counterfactual recomputation, including prescribed unmeasured fallback calls if the retained routing policy requires them.
+- E = 200 USD/error and A = 2 USD/abstention are adopted educational assumptions from Lecture 3, slide 31. They are held fixed in both situations. The simulator's fictional cash/allocation fields are not API price measurements.
 
 ## Hand Calculation of One Call (Pair A)
 
@@ -37,4 +58,10 @@ python3 td3/calcul-resultats-b.py --costs td3/configuration-comparison.csv --rep
   = 282.25 / 1,000,000
   = 0.00028225 USD excl. tax
   ```
-- **Real spend:** `0` USD excl. tax (`cost_native` empty; Groq Free plan verified at `https://console.groq.com/docs/billing-faqs`, checked `2026-10-05`).
+- **Actual spend:** `N/A` for this call: `cost_native` is empty. The earlier Free-plan assertion, citing the billing FAQ on `2026-10-05`, is not an account invoice or proof of the plan used by this call. It does not change the API-equivalent calculation above.
+
+## Retained checkpoints and submission
+
+Commit `31d5aaae27ccfa79a8548646be4b9d3e8448884a` preserves the group's earlier baseline, before this finalization and before the added modified-case deliverables. Subsequent technical review files identify the version actually checked. No later commit is described as having been pushed at the historical 15:30 classroom checkpoint.
+
+The technical reviews supplied here are AI-assisted verifications; they are not undocumented human pair signatures. Before submission, the group must confirm its own review/contribution record, push the final commit, and record its full hash and report URL in Moodle. See [the consolidated report](../reports/td3.md).

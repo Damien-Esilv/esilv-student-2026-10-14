@@ -1,140 +1,172 @@
-# TD 3 - Pair C: tipping point, uncertainty and limits
+# TD 3 - Pair C: tipping points, uncertainty and limits
 
-Every figure below is printed by [calcul-analyse-c.py](calcul-analyse-c.py). The script makes no network call. It reads Pair A's [configuration-comparison.csv](configuration-comparison.csv) and [cost-calculation.csv](cost-calculation.csv), which use the Groq Developer prices of **2026-12-02** in [day-prices.csv](day-prices.csv):
+**Use case:** a revenue figure displayed to a business customer. We use **E = 200 USD per wrong answer** and **A = 2 USD per abstention**, the classroom assumptions adopted in [decision.md](decision.md), from Lecture 3, slide 31. They are not measured business losses.
+
+Our operational candidate is the existing TD2 2-of-3 panel, followed by a proposed independent deterministic check. It is **not a proven global cost optimum**. The panel's API-equivalent total is incomplete, the additional check has not been measured, and the twenty-question sample is too small to prove its future error rate.
+
+## 1. Data and cost basis
+
+All six configurations remain in the comparison. The focal comparison below uses the existing TD2 panel because it is the candidate selected for this use case. The day-model configurations are not removed from Pair B's decision: they have replayed data, an undocumented paid price and, for the day quorum, one accepted wrong answer on C19.
+
+| Configuration | Correct / wrong / abstained | API-equivalent calls per question (USD) | Error + abstention component at E = 200, A = 2 (USD/question) | Full API-basis total (USD/question) |
+|---|---:|---:|---:|---:|
+| GPT-OSS 20B alone | 17 / 3 / 0 | 0.000199081 | 30.00 | 30.000199081 |
+| GPT-OSS 120B alone | 19 / 1 / 0 | 0.000401143 | 10.00 | 10.000401143 |
+| Day model alone, replay | 18 / 2 / 0 | N/A | 20.00 | N/A |
+| TD2 quorum: 120B / Cohere / Qwen | 16 / 0 / 4 | N/A; known part 0.001411263 | 0.40 | N/A |
+| Day quorum: 120B / 20B / day model, real + replay | 19 / 1 / 0 | N/A; known part 0.000600224 | 10.00 | N/A |
+| TD2 routing, customer use | 15 / 0 / 5 | N/A; known part 0.001532734 | 0.50 | N/A |
+
+Source: [configuration-comparison.csv](configuration-comparison.csv), physical lines 2-7. The calculation divides the full, unrounded totals by **20 questions**, including abstentions. The observed frequencies describe these recorded configurations, **before the proposed additional check**.
+
+For the old quorum, 39 of 59 attempts with usage counters have a paid comparator; there are 65 attempts in total. Routing has 49 priced attempts out of 79 with usage, and 85 total attempts. The six other attempts in each configuration were refused with HTTP 429; they remain in the attempt count and cost zero according to their status evidence. Missing Cohere, Dots and day-model paid prices remain **N/A**, not zero and not the price of a similar model.
+
+Real spend is a separate column. The day-model replay records `cost_native = 0`. For the five other configurations, at least one Groq call has neither a native cost nor proof of the plan used by the account, so the complete real-spend total is **N/A**. A public description of the Groq Free plan does not prove that our account used it. A replay is not new spending on the day. Real spend is never added to API equivalent; it also does not include an unmeasured additional check or human work.
+
+## 2. A fully priced tipping point
+
+The lecture's formula is:
+
+```text
+T = calls per question + (wrong / 20) * E + (abstained / 20) * A
+```
+
+First compare two fully priced measurement baselines, **20B alone** and **120B alone**. Let **E move** and keep A = 2, the observed counts and the prices fixed:
+
+```text
+T_20B  = 0.000199081 + 0.15 * E
+T_120B = 0.000401143 + 0.05 * E
+
+T_20B = T_120B
+0.10 * E = 0.000202062
+E* = 0.00202062 USD per wrong answer
+```
+
+Below this threshold, 20B has the lower measured API-basis total; above it, 120B does. At equality the two totals are the same. Our assumed E = 200 is above it, so 120B is the cheaper **unchecked baseline**. Both configurations lack the check required for this customer use case: this exact numerical threshold does not authorize either model to deliver a customer figure alone.
+
+Sources: configuration table lines 2-3; the 20B and 120B price rows in [day-prices.csv](day-prices.csv), lines 3 and 2, respectively. Their prices are dated 2026-12-02.
+
+## 3. Conditional tipping point for the operational candidate
+
+Let S be **120B alone**, the measurement baseline, and Q be the **TD2 2-of-3 quorum**. Define two nonnegative costs in USD per question, averaged over all twenty questions:
+
+- **u:** the unknown API-equivalent cost of the Cohere calls. Their paid price is undocumented. There are 20 calls, 11,194 input tokens and 2,216 output tokens.
+- **h:** the unmeasured cost of the proposed additional independent check. This parameter accounts only for a possible cost; it does not claim that the check reduces errors or changes abstentions by a known amount.
+
+For the configurations as traced, use h = 0. For a cost-only scenario including the proposed check, retain h as unknown. At fixed A = 2 and the observed frequencies:
+
+```text
+T_S = 0.000401143 + 0.05 * E
+T_Q_as_traced = 0.001411263 + u + 0.20 * 2
+T_Q_cost_scenario = 0.001411263 + u + h + 0.20 * 2
+
+T_S = T_Q_cost_scenario
+0.05 * E = 0.401010120 + u + h
+E* = 8.0202024 + 20*u + 20*h
+```
+
+The complete numerical threshold is **N/A** until u and h are known. **8.02 USD is only the lower-bound threshold obtained when u = h = 0.** It is not the measured threshold for the complete candidate. Above the full conditional threshold Q is cheaper than S; below it S is cheaper. This comparison still treats S as an unchecked baseline, not a permitted final customer configuration.
+
+At our E = 200:
+
+```text
+T_S = 10.000401143
+T_Q_cost_scenario = 0.401411263 + u + h
+
+Q is cheaper than S if and only if u + h < 9.59898988 USD/question.
+```
+
+We have no measured bound establishing that condition. As a sensitivity counterexample, the hypothetical u = 10 and h = 0 would give Q = 10.401411263, above S = 10.000401143. This is not a Cohere price claim; it shows why an unknown price cannot be declared harmless. No invented price is substituted into the configuration table.
+
+At E = 200, keeping S at its observed 5% error rate and Q at its observed 20% abstention rate, the cost condition on Q's error rate is:
+
+```text
+p_wrong_Q < 0.0479949494 - (u+h)/200
+```
+
+Thus the often rounded **4.80% ceiling assumes u = h = 0**. Conversely, if Q has zero errors and its observed abstention rate, S is cheaper when its error rate is below `0.0020050506 + (u+h)/200`. The 0.20% figure is also conditional on zero missing and additional costs.
+
+Sources: configuration table lines 3 and 5, Cohere price row 5, and the corresponding cost and trace rows listed by `evidence.quorum-td2-2of3` in the calculation output. The old panel abstains on C19, where 120B alone gives the wrong value; the day panel accepts the shared wrong value. This shows why voting does not guarantee correctness.
+
+### The existing quorum versus the existing routing rule
+
+Both recorded configurations have zero wrong answers, so moving E cannot separate them. Their abstention rates differ: 4/20 for the quorum, 5/20 for routing. The attempt records show that routing contains all 65 quorum attempts plus 10 calls to 20B and 10 to Dots.
+
+Let **v >= 0** be the unknown API-equivalent cost per question of those additional Dots calls. The same Cohere calls occur on both sides, so their unknown cost cancels:
+
+```text
+T_routing - T_Q_as_traced = 0.000121471 + v + 0.05 * A
+```
+
+This is positive for every A >= 0. There is no nonnegative abstention-cost tipping point: the **recorded quorum is cheaper than recorded routing**, including the unpriced extra calls. This statement concerns the traced configurations. It extends to proposed additional checks only if Q's additional check costs no more than routing's. It is not a comparison of all possible routing policies.
+
+Sources: configuration table lines 5 and 7; attempt inclusion is checked from [cost-calculation.csv](cost-calculation.csv) by the script, with exact cost and trace row references in its `evidence` output.
+
+## 4. Wilson intervals and decision at the upper bound
+
+For n = 20, observed rate p and z = 1.96, the 95% Wilson interval is:
+
+```text
+centre = (p + z*z/(2*n)) / (1 + z*z/n)
+half_width = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
+interval = [centre - half_width, centre + half_width]
+```
+
+| Frequency | Count | Observed | 95% Wilson interval |
+|---|---:|---:|---:|
+| 120B wrong | 1/20 | 5% | 0.888% to 23.614% |
+| Old quorum wrong | 0/20 | 0% | 0% to 16.113% |
+| Old quorum abstained | 4/20 | 20% | 8.066% to 41.602% |
+| Routing abstained | 5/20 | 25% | 11.186% to 46.871% |
+
+Zero observed errors does not establish a zero error rate. The 16.113% upper bound is well above the conditional 4.80% economic ceiling. The binomial model is a sensitivity aid here: the exercise questions are not an independent random sample of customer traffic.
+
+Recompute with E = 200 and A = 2. All Q costs below retain **+ u + h** and therefore have a complete numerical total of **N/A**.
+
+| Scenario | Q cost expression (USD/question) | S cost (USD/question) | Does Q's economic advantage hold? |
+|---|---:|---:|---|
+| Observed error and abstention frequencies | 0.401411263 + u + h | 10.000401143 | Only if u+h < 9.59898988 |
+| Q error at its upper bound; Q abstention and S error as observed | 0.001411263 + 0.1611301255*200 + 0.20*2 + u + h = **32.627436362 + u + h** | **10.000401143** | **No, even if u=h=0** |
+| Both error rates at their upper bounds; Q abstention also at its upper bound; S abstention kept at observed zero | 0.001411263 + 0.1611301255*200 + 0.4160217220*2 + u + h = **33.059479806 + u + h** | 0.000401143 + 0.2361358935*200 = **47.227579846** | Only if u+h < 14.168100039 |
+
+The adverse scenario removes the economic advantage. The last row is a different sensitivity scenario, **not a simultaneous 95% confidence bound on the difference of costs** and not proof that Q is robustly cheaper. These rates are measured before the additional check; its effectiveness has not been measured.
+
+We retain Q plus an independent check as a **conditional operational candidate**, because an unchecked customer figure is not allowed and a shared wrong answer can pass a vote. We do not claim that it is the cheapest admissible configuration, that its accuracy is guaranteed, or that its additional check is already validated. Its cost and effect on errors and abstentions must be measured before making such claims. A proposed check must use an independently justified query or rule for the question, not simply repeat the same model answer. If this check cannot establish a valid result, the proposed delivery rule is abstention or human review.
+
+## 5. Limits
+
+- **The twenty questions are neither independent nor drawn from real traffic.** Several are variants in the same family. Their frequencies cannot establish production error rates or a permanent ranking of models.
+- **The reference values exist only on this test bench.** The verdicts use the kit's SQLite data and independent reference file. For a new customer question, the appropriate independent check still needs to be specified and validated.
+- **The day model is replayed.** Reusing the pilot's counters and answers does not create new independent live observations or new day spending. Its results remain in the six-configuration table and must inform the decision, but are not substituted for the old panel's observations in this threshold.
+- **API costs are incomplete.** Cohere, Dots and the day model have no documented exact-model paid comparator in the evidence. Their full totals remain N/A. u, h and v are parameters, not measured prices or established upper bounds. Prices are dated 2026-12-02 and may change.
+- **E and A are classroom assumptions.** The choice must be reconsidered if the customer's actual losses differ. Human work and the proposed additional control are not measured; no discount or cache saving is invented.
+- **A quorum can accept a shared error.** C19 demonstrates this for the day panel. Zero errors for the old panel does not guarantee zero future errors, and the proposed independent check has no measured success rate in this table.
+- **The modified case changes the available configurations.** This baseline analysis does not preserve a recommendation involving 120B if that model is withdrawn; the modified-case table and decision must be read separately.
+
+## 6. Reproduction and evidence
+
+Run from the repository root:
 
 ```powershell
 python td3/calcul-analyse-c.py
 ```
 
-**Scope.** The group works with the five TD1 models: GPT-OSS 20B, GPT-OSS 120B, Qwen, Cohere and Dots. The two day-model lines of Pair A's table (`day-model-alone` and `quorum-day-2of3`) are replayed. They are left out of this analysis.
+The script makes no network call and writes no file. It outputs structured JSON with these stable sections:
 
-**Use case, set by Pair B in [decision.md](decision.md):** a revenue figure shown to a business customer. An error costs E = **200 USD** and an abstention costs A = **2 USD**. Both are example values from Lecture 3, slide 31.
+| JSON section | Figures reproduced |
+|---|---|
+| `configurations` | All six outcome counts, separate real spend, known API components and N/A totals |
+| `fully_priced_baseline_comparison` | Exact 20B/120B threshold 0.00202062 |
+| `primary_conditional_comparison` | Q/S equations, lower bound 8.0202024, u+h condition 9.59898988, conditional rate ceilings |
+| `quorum_vs_routing` | Attempt inclusion and cost difference with v |
+| `wilson_95` | Counts, rates and four intervals |
+| `upper_bound_sensitivity` | Adverse and alternative scenarios, with incomplete Q totals still N/A |
+| `evidence` | Configuration row, every cost row, corresponding physical trace rows and dated price sources |
 
-## 1. The configurations compared
+The inputs are [configuration-comparison.csv](configuration-comparison.csv), [cost-calculation.csv](cost-calculation.csv) and [day-prices.csv](day-prices.csv). The output cites exact physical CSV lines, including multiline SQL records. For the example C19, see `kit-td1/traces-td1.csv:L767` (120B), `:L895` (20B), `td3/traces-day-model.csv:L114` (day model), and `kit-td1/reference-td1.csv:L20` (reference 1990 cents).
 
-| Configuration | Correct | Wrong | No answer | API equivalent per question (USD) | Error + abstention loss per question (USD) |
-|---|---:|---:|---:|---:|---:|
-| GPT-OSS 20B alone | 17 of 20 | 3 of 20 | 0 of 20 | 0.00019908 | 30.00 |
-| GPT-OSS 120B alone | 19 of 20 | 1 of 20 (C19) | 0 of 20 | 0.00040114 | 10.00 |
-| TD2 2-of-3 quorum: 120B / Cohere / Qwen | 16 of 20 | 0 of 20 | 4 of 20 | N/A, coverage 39/59; priced subtotal 0.00141126 | 0.40 |
-| TD2 routing, customer use | 15 of 20 | 0 of 20 | 5 of 20 | N/A, coverage 49/79; priced subtotal 0.00153273 | 0.50 |
+Optional u/h values require an explicit scenario description. They are labelled hypotheses in the output and do not replace measured N/A fields:
 
-The quorum and the routing call Cohere, and the routing also calls Dots. Neither model has a documented paid route for the exact same model, so the full call cost of these two lines is N/A. The priced subtotal covers only the Groq calls. Real spend is 0 USD on every line, based on the Groq Free plan and `cost_native = 0` for OpenRouter. It is kept separate and is never added to the API equivalent.
-
-## 2. The tipping point
-
-### The formula of the lecture
-
-Total cost per question (Lecture 3, slide 32):
-
+```powershell
+python td3/calcul-analyse-c.py --cohere-cost-per-question 10 --check-cost-per-question 0 --scenario-source "Sensitivity counterexample, not a price measurement"
 ```
-total = cost of the calls per question + (wrong answers / 20) x E + (no answer / 20) x A
-```
-
-The tipping point (slide 33) is the value of one number for which two configurations have the same total. Write total(A) = total(B), then solve for the number that moves; the other numbers stay fixed.
-
-| Configuration | Cost of the calls / question | + (wrong / 20) x E | + (no answer / 20) x A | Total at E = 200, A = 2 |
-|---|---:|---:|---:|---:|
-| A: GPT-OSS 120B alone | 0.00040114 | 1/20 x E | 0/20 x 2 = 0 | 0.00040114 + 10 + 0 = **10.0004 USD** |
-| B: TD2 2-of-3 quorum | 0.00141126 (priced part; Cohere N/A) | 0/20 x E = 0 | 4/20 x 2 = 0.40 | 0.00141126 + 0 + 0.40 = **0.4014 USD** (priced part) |
-
-### Our answer, in the form of the lecture
-
-Configurations: A is `openai/gpt-oss-120b` alone, B is the 2-of-3 quorum of `openai/gpt-oss-120b`, `cohere/north-mini-code:free` and `qwen/qwen3.8-27b` (TD2 panel). The number that moves is the cost of an error, E. An abstention costs 2 USD.
-
-Per question, B costs 0.00141126 - 0.00040114 = 0.00101012 USD more in calls (120B and Qwen, retries included, Groq prices of 2026-12-02; Cohere has no paid price). B avoids 1 wrong answer out of 20 (C19). B adds 4 questions with no answer out of 20 (C10, C15, C17, C19).
-
-Equal total costs:
-
-```
-total(A) = total(B)
-0.00040114 + 1/20 x E + 0/20 x 2 = 0.00141126 + 0/20 x E + 4/20 x 2
-1/20 x E = 0.00101012 + 4/20 x 2
-1/20 x E = 0.40101012
-       E = 20 x 0.40101012 = 8.02 USD
-```
-
-Under 8.02 USD per error, one model alone is cheaper. Above, the quorum is cheaper. Our use case is a figure shown to the customer, at 200 USD per error: it is far above the tipping point (25 times), so **we recommend the TD2 2-of-3 quorum**, followed by an exact-query check (Lecture 3, slide 36). The internal dashboard at 2 USD per error would fall below the tipping point, on the side of the single model.
-
-Check, at E = 8.02: total(A) = 0.00040114 + 8.02 / 20 = 0.4014 USD, and total(B) = 0.00141126 + 0.40 = 0.4014 USD. The two totals are equal.
-
-**The missing Cohere price does not change the side.** The 20 Cohere calls used 11,194 input and 2,216 output tokens.
-
-| Assumption for the 20 Cohere calls | Extra per question (USD) | Tipping point E |
-|---|---:|---:|
-| Not priced (Groq calls only) | 0 | 8.02 USD |
-| Priced like Qwen, the dearest route of our table (0.80 / 4.00 USD per million) | 0.00089096 | 8.04 USD |
-| Priced at 10 / 50 USD per million, the "latest-generation" example of the cost method | 0.01113700 | 8.24 USD |
-
-At E = 200 USD, the quorum stays cheaper as long as the unpriced calls cost less than **9.60 USD per question**. Seen from the other side, at E = 200 USD, 120B alone would be cheaper only if its error rate were below **0.20 %**, about 1 wrong answer in 499. We measured 1 in 20.
-
-These figures are not the ones of the lecture example (2.36 USD). The lecture example uses 640 questions and the prices of 05/10/2026. Ours use our own twenty questions and the prices of 2026-12-02. Between those two dates, the 120B price went from 0.15 / 0.60 to 0.33 / 0.71 USD per million tokens.
-
-### Second comparison: the quorum against our routing rule
-
-The quorum and the routing both have **0 wrong answers out of 20**. The cost of an error therefore multiplies zero on both sides and cannot separate them. We choose the cost of an abstention, A, as the number that moves, because the abstentions are the only outcome where the two configurations differ (4 against 5; the routing adds C08).
-
-```
-quorum - routing = (0.00141126 - 0.00153273) + (4 - 5) / 20 x A = 0  ->  A = -0.0024 USD
-```
-
-There is no tipping point for a positive A. The routing makes every call the quorum makes (the same 120B, Cohere and Qwen calls), plus 10 calls to 20B and 10 calls to Dots, and it has one more abstention. **The quorum is cheaper whatever the abstention costs**, including the unpriced Dots calls. For completeness, 120B alone against the routing tips at E = 10.02 USD per error (priced calls only), which is also far below 200 USD.
-
-## 3. The uncertainty
-
-The decision rests on two frequencies: the wrong answers of 120B alone and the wrong answers of the quorum. Measured on twenty questions, neither is the true rate. 95 % Wilson intervals, n = 20, z = 1.96:
-
-| Frequency used | Observed | Observed rate | 95 % interval |
-|---|---:|---:|---|
-| Wrong answers, 120B alone | 1 of 20 | 5 % | 0.9 % to 23.6 % |
-| Wrong answers, TD2 quorum | 0 of 20 | 0 % | 0 % to 16.1 % |
-| No answer, TD2 quorum | 4 of 20 | 20 % | 8.1 % to 41.6 % |
-| No answer, routing | 5 of 20 | 25 % | 11.2 % to 46.9 % |
-
-The first two lines are in the table of the lecture (slide 35). The formula of the lecture, Wilson interval with p the observed rate, n = 20 and z = 1.96:
-
-```
-centre     = (p + z*z / (2*n)) / (1 + z*z / n)
-half-width = z * sqrt(p*(1-p)/n + z*z / (4*n*n)) / (1 + z*z / n)
-interval   = centre - half-width  to  centre + half-width
-```
-
-With n = 20 and z = 1.96: z*z / (2*n) = 0.09604, 1 + z*z / n = 1.19208 and z*z / (4*n*n) = 0.002401.
-
-| Count | p | centre | p*(1-p)/n | half-width | interval |
-|---|---:|---:|---:|---:|---|
-| 0 of 20 | 0 | (0 + 0.09604) / 1.19208 = 0.0806 | 0 | 1.96 x sqrt(0.002401) / 1.19208 = 0.0806 | 0 % to 16.1 % |
-| 1 of 20 | 0.05 | (0.05 + 0.09604) / 1.19208 = 0.1225 | 0.002375 | 1.96 x sqrt(0.004776) / 1.19208 = 0.1136 | 0.9 % to 23.6 % |
-| 4 of 20 | 0.20 | (0.20 + 0.09604) / 1.19208 = 0.2483 | 0.008 | 1.96 x sqrt(0.010401) / 1.19208 = 0.1677 | 8.1 % to 41.6 % |
-
-The first two lines match the table of the lecture. Quick rule for 0 wrong answers out of 20: the true rate can reach about 3 / 20 = 15 %, close to 16.1 %.
-
-**Decision read again at the upper bound (E = 200 USD, A = 2 USD):**
-
-Same formula as section 2, total = cost of the calls + rate of wrong answers x E + rate of no answer x A, with the rates replaced by the upper bound of their interval:
-
-| Reading | Quorum (calls: priced part 0.00141126) | 120B alone (calls: 0.00040114) | Recommendation holds? |
-|---|---:|---:|---|
-| Observed rates | 0.00141 + 0 x 200 + 0.20 x 2 = **0.40 USD** | 0.00040 + 0.05 x 200 + 0 = **10.00 USD** | yes |
-| Quorum at its upper bound, 120B as observed | 0.00141 + 0.16114 x 200 + 0.20 x 2 = **32.63 USD** | 0.00040 + 0.05 x 200 + 0 = **10.00 USD** | **no** |
-| Both at their upper bound, quorum abstentions too | 0.00141 + 0.16114 x 200 + 0.41602 x 2 = **33.06 USD** | 0.00040 + 0.23614 x 200 + 0 = **47.23 USD** | yes |
-
-The quorum stays cheaper than 120B at 5 % as long as the quorum's own error rate stays below **4.80 %**. Twenty questions cannot show that: zero wrong answers out of 20 still allows a true rate of 16.1 %. **The measured frequencies alone do not prove the recommendation.** The two intervals overlap, and twenty questions cannot separate the two error rates.
-
-The recommendation still holds, for three reasons:
-
-1. **Margin.** At observed rates, 200 USD is 25 times the tipping point of 8.02 USD.
-2. **Rule.** Our TD2 routing rule already requires a quorum for a customer figure. 120B alone is a baseline, not an admissible choice for this use case.
-3. **Check.** The protection against the uncertainty is the check, not the twenty-question count. We keep the exact-query check behind the quorum, and a sample of delivered answers is checked every week against an independent query. The interval narrows as that sample grows.
-
-## 4. The limits
-
-What this work does not cover:
-
-- **The twenty questions are not independent and are not drawn from real traffic.** They are five families written for the exercise, several of them variants of one another (for example C02, C08, C09 and C11 are all completed-age questions). A rate measured on them does not describe the questions real customers ask.
-- **The reference values exist only on this test bench.** The verdicts compare each value with `reference-td1.csv`, computed on the kit's SQLite shop. In production no such reference exists for a new question; that is why the exact-query check and the weekly sample are needed.
-- **The day-model lines are replayed.** The `inclusionai/ling-3.0-flash-sante:free` lines keep the counters of the pilot run. They are not consumption of the day, and the model has no paid route. We left them out of the tipping point.
-- **Twenty questions give no general error rate, no permanent ranking of the models and no error bound guaranteed by a quorum.** 120B's 19 of 20 does not make it the best model in general. The quorum's 0 wrong answers out of 20 does not guarantee zero errors: two members can agree on the same wrong value, as 20B and Cohere did on C02, and as the day quorum did on C19.
-- **The call cost of the quorum and of the routing is incomplete.** Cohere and Dots have no documented paid route, so these totals stay N/A. Section 2 bounds this gap; it does not remove it.
-- **E and A are example values** from Lecture 3, slide 31, not measured business losses. Prices are those of 2026-12-02 and change. Human review labour, context cache and volume discounts are not counted.
-- **The modified case** (withdrawal of `openai/gpt-oss-120b`) is not covered here: both configurations of the tipping point use that model.

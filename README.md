@@ -1,5 +1,46 @@
 # Next GenAI
 
+**ESILV — Trustworthy Generative AI — DIA7, subgroup 5**
+
+This repository contains the three lab sessions on numerical reliability, voting/routing and cost-based decisions. The SQL task returns integer euro cents excluding VAT. Economic costs in TD3 are USD excluding tax.
+
+## Reports and deliverables
+
+| Session | Report | Main evidence |
+|---|---|---|
+| TD1: independent references and five-model comparison | [reports/td1.md](reports/td1.md) | [100-cell comparison](td1/model-question-comparison-en.csv), [raw attempts](kit-td1/traces-td1.csv), [reference](kit-td1/reference-td1.csv) |
+| TD2: quorum, shared SQL error and routing | [reports/td2.md](reports/td2.md) | [A](td2/A-quorum/rapport-binome-a.md), [B](td2/B-consensus/rapport-binome-b.md), [C](td2/C-routing/rapport-binome-c.md) |
+| TD3: economic decision and modified case | [reports/td3.md](reports/td3.md) | [Rebuild instructions](td3/README.md), [baseline table](td3/configuration-comparison.csv), [modified table](td3/modified-case-table.csv), [three slides](td3/slides-b.pptx) |
+
+## Local reproduction
+
+Use Python 3 (standard library only), from the repository root. These commands do not call model providers or require an API key:
+
+```powershell
+python kit-td1/verify-data.py
+python kit-td1/sandbox_sqlite.py --db kit-td1/data/boutique.sqlite
+python kit-td1/atelier-vote.py --traces kit-td1/traces-td1.csv --case all --panel 3
+python kit-td1/atelier-vote.py --traces kit-td1/traces-td1.csv --case all --panel 5
+python kit-td1/atelier-routage.py
+python td3/calcul-couts-a.py
+python td3/calcul-resultats-b.py --costs td3/configuration-comparison.csv --report td3/decision.md
+python td3/calcul-resultats-b.py --diagnostic-c19
+python td3/calcul-analyse-c.py
+python td3/calcul-cas-modifie.py --report td3/modified-case.md
+```
+
+See [td3/README.md](td3/README.md) for the cost convention and a complete hand calculation. The original TD1 attempts and the instructor's day files are retained unchanged. Day-model results are replay evidence; the withdrawn-model case is a counterfactual simulation, not new live provider traffic.
+
+## Contributions and assistance
+
+Pair A covers votes and cost reconstruction; pair B covers SQL diagnoses, outcomes, decisions and slides; pair C covers routing, tipping points and uncertainty. This describes the work by part, without assigning undocumented individual contributions. The team roster below is retained from the existing repository.
+
+AI assistance was used for implementation, technical checking and report preparation. The [prompt record](docs/prompts.md) separates reproducible model-evaluation prompts from the coding requests available in the working conversation. [TD3 review files](td3/review-A.md) name the actual technical verifier; they do not attest a human pair review that has not been supplied.
+
+## Hand-in
+
+Record the public repository URL, the **full submitted commit hash**, and the report link at that commit in Moodle; preserve the earlier TD entries. The published deadline is **13 December 2026, 23:59 Paris time**. A local correction is not a Moodle submission. See the [official hand-in instructions](https://storage.googleapis.com/docs.g.quanticfactory.io/ESILV/next-generation-ai/latest/students/submission-en.html).
+
 ## Team Members
 
 * Maximilien Studer

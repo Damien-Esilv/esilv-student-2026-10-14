@@ -1,7 +1,13 @@
 # TD1 trace analysis
 
-No additional model calls were made for this analysis. References were computed
-locally using SQL; peer and instructor validation is still pending.
+No additional model calls were made for this analysis. The twenty references
+were checked by executing their SQL and by a separate calculation on the CSV
+data. An additional offline audit reproduced all twenty values and the hundred
+final model/question cells. These are assisted computational checks; no
+historical peer or instructor review is claimed. A direct comparison with the
+[published answer key](https://storage.googleapis.com/docs.g.quanticfactory.io/ESILV/next-generation-ai/latest/students/reference-values-td1-en.html)
+also matches all twenty values. A named human cross-review remains unconfirmed.
+The session report is [reports/td1.md](../reports/td1.md).
 
 ## Results
 
@@ -17,17 +23,21 @@ answer (C19). The other primary batches are summarized by family in
 limits on both attempts; that is a failed access, not a wrong answer.
 
 An additional 20-call Dots3 run is retained separately in
-`traces-dots3-C01-C20.csv` and `state-dots3-C01-C20.jsonl`. It differs from the
+`raw-traces/traces-dots3-C01-C20.csv` and `raw-traces/state-dots3-C01-C20.jsonl`. It differs from the
 primary Dots3 run and is not substituted into the primary comparison or merged
 as if it were a retry. Both runs remain available for inspection.
 
 The comparison CSV is the source for `model-question-pivot-en.md`. Individual
 period, age and product views include combined questions, so their counts overlap.
 The combined view counts questions whose type contains `+`.
+All `trace_file` paths in the comparison and `trace_files` paths in the summary
+are relative to the repository root. Every incorrect or invalid cell includes
+its specific SQL cause in the comparison's `explanation` field. The raw SQL and
+the original values are unchanged.
 
 ## C19
 
-Raw trace: `traces-gpt120b-C01-C20.csv`, cell
+Raw trace: [raw-traces/traces-gpt120b-C01-C20.csv](raw-traces/traces-gpt120b-C01-C20.csv), cell
 `groq:openai/gpt-oss-120b:C19`, attempt 1, HTTP 200, nature `real`.
 The query runs successfully but returns 0 cents instead of 1990 cents.
 
@@ -61,7 +71,7 @@ For C19, latency is 1616.1 ms, prompt tokens 662, completion tokens 413 and
 reasoning tokens 290. Native cost was not reported and remains empty; it is not
 replaced with zero. Reasoning tokens are not added to completion tokens here.
 For retry and access-failure examples, inspect Qwen's attempts for C16-C20 in
-`traces-D.csv`; the first four were completed on retry, while C20 remained
+`raw-traces/traces-D.csv`; the first four were completed on retry, while C20 remained
 unavailable after HTTP 429 responses.
 
 ## Portfolio and next steps
@@ -69,11 +79,14 @@ unavailable after HTTP 429 responses.
 The summary uses the supplied historical portfolio and the dated sources recorded
 in `five-model-summary-en.csv`. These are historical kit values, not verified live
 prices. Missing entries and undocumented exact-model paid routes remain N/A. The
-required model identifiers follow `modeles-autorises.json`, including Cohere
+required model identifiers follow `../kit-td1/modeles-autorises.json`, including Cohere
 North Mini Code rather than the stale Ling row in the original summary template.
 
 This batch suggests checking completed-age SQL carefully, especially when age,
 period and product restrictions are combined. Results support only a routing
-hypothesis for these questions, prompts and access routes. Validate references
-with another member and the instructor, and replace historical portfolio data if
-current sources are required for presentation.
+hypothesis for these questions, prompts and access routes. The next steps are to
+apply the TD2 quorum to this identified primary batch, investigate shared wrong
+answers, and define a routing rule with the required verification. Dated prices
+for the subsequent business comparison belong to TD3; historical TD1 portfolio
+figures are not live prices. Record the human cross-review and answer-key
+comparison only when they have actually been performed.

@@ -81,28 +81,32 @@ def vote_k_sur_n(self, traces_question: list, k: int):
 * **Fixed 2-of-3 panel ($n=3, k=2$)**: `openai/gpt-oss-120b` (Groq), `cohere/north-mini-code:free` (OpenRouter), `qwen/qwen3.8-27b` (Groq).
 * **3-of-5 quorum ($n=5, k=3$)**: the 3 models above + `openai/gpt-oss-20b` (Groq) + `dots-studio/dots-3-note-preview:free` (OpenRouter).
 
-| Case | 2-of-3 Decision | 2/3 Votes | 2/3 Compliant? | 3-of-5 Decision | 3/5 Votes | 3/5 Compliant? | Decision Change / Observed Deviation |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| **C01** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C02** | Consensus | 2/3 | Compliant | Consensus | 3/5 | Compliant | Shifted margin: 2/3 → 3/5 (Cohere & GPT-20B return 0; Dots votes 590,320) |
-| **C03** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C04** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C05** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C06** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5; correct `COALESCE` on empty set) |
-| **C07** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C08** | **Consensus** | **2/3** | **Compliant** | **Abstention** | **2/5** | **None** | **MAJOR CHANGE: Consensus → Abstention** (GPT-20B and Dots diverge on 25,920 and 523,000) |
-| **C09** | Consensus | 2/3 | Compliant | Consensus | 3/5 | Compliant | Shifted margin: 2/3 → 3/5 (Qwen returns 0; GPT-20B secures the 3rd vote) |
-| **C10** | Abstention | 1/3 | None | Abstention | 2/5 | None | Double abstention; 2 SQL errors in 2/3 (Cohere syntax, Qwen join) |
-| **C11** | Consensus | 2/3 | Compliant | Consensus | 3/5 | Compliant | Shifted margin: 2/3 → 3/5 (Cohere and GPT-20B fail; Dots votes 446,690) |
-| **C12** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C13** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C14** | Consensus | 3/3 | Compliant | Consensus | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
-| **C15** | Abstention | 1/3 | None | Abstention | 2/5 | None | Double abstention; dispersion (168,680 gets 2 votes < k=3) |
-| **C16** | Consensus | 3/3 | Compliant | Consensus | 4/5 | Compliant | Shifted margin: 3/3 → 4/5 (Dots fails at 211,260) |
-| **C17** | Abstention | 1/3 | None | Abstention | 2/5 | None | Double abstention; Dots SQL syntax error (`near "AS"`) |
-| **C18** | Consensus | 3/3 | Compliant | Consensus | 4/5 | Compliant | Shifted margin: 3/3 → 4/5 (Dots fails at 39,580) |
-| **C19** | Abstention | 1/3 | None | Abstention | 2/5 | None | Double abstention; 2/3 panel fails completely; GPT-20B and Dots have 1,990 (2 < 3) |
-| **C20** | Consensus | 2/3 | Compliant | Consensus | 4/5 | Compliant | Shifted margin: 2/3 → 4/5; **Fault tolerance**: Qwen hit HTTP 429 |
+| Case | Reference (cents) | 2-of-3 Decision | 2/3 Value (cents) | 2/3 Votes | 2/3 Compliant? | 3-of-5 Decision | 3/5 Value (cents) | 3/5 Votes | 3/5 Compliant? | Decision Change / Observed Deviation |
+|:---:|---:|:---:|---:|:---:|:---:|:---:|---:|:---:|:---:|:---|
+| **C01** | 792800 | Consensus | 792800 | 3/3 | Compliant | Consensus | 792800 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C02** | 590320 | Consensus | 590320 | 2/3 | Compliant | Consensus | 590320 | 3/5 | Compliant | Shifted margin: 2/3 → 3/5 (Cohere & GPT-20B return 0; Dots votes 590,320) |
+| **C03** | 936350 | Consensus | 936350 | 3/3 | Compliant | Consensus | 936350 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C04** | 2826250 | Consensus | 2826250 | 3/3 | Compliant | Consensus | 2826250 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C05** | 38480 | Consensus | 38480 | 3/3 | Compliant | Consensus | 38480 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C06** | 0 | Consensus | 0 | 3/3 | Compliant | Consensus | 0 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5; correct `COALESCE` on empty set) |
+| **C07** | 13970 | Consensus | 13970 | 3/3 | Compliant | Consensus | 13970 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C08** | 605580 | **Consensus** | 605580 | **2/3** | **Compliant** | **Abstention** | None | **2/5** | **None** | **MAJOR CHANGE: Consensus → Abstention** (GPT-20B and Dots diverge on 25,920 and 523,000) |
+| **C09** | 487980 | Consensus | 487980 | 2/3 | Compliant | Consensus | 487980 | 3/5 | Compliant | Shifted margin: 2/3 → 3/5 (Qwen returns 0; GPT-20B secures the 3rd vote) |
+| **C10** | 558980 | Abstention | None | 1/3 | None | Abstention | None | 2/5 | None | Double abstention; 2 SQL errors in 2/3 (Cohere syntax, Qwen join) |
+| **C11** | 446690 | Consensus | 446690 | 2/3 | Compliant | Consensus | 446690 | 3/5 | Compliant | Shifted margin: 2/3 → 3/5 (Cohere and GPT-20B fail; Dots votes 446,690) |
+| **C12** | 1666490 | Consensus | 1666490 | 3/3 | Compliant | Consensus | 1666490 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C13** | 107740 | Consensus | 107740 | 3/3 | Compliant | Consensus | 107740 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C14** | 0 | Consensus | 0 | 3/3 | Compliant | Consensus | 0 | 5/5 | Compliant | Unchanged (Unanimity 3/3 → 5/5) |
+| **C15** | 168680 | Abstention | None | 1/3 | None | Abstention | None | 2/5 | None | Double abstention; dispersion (168,680 gets 2 votes < k=3) |
+| **C16** | 376740 | Consensus | 376740 | 3/3 | Compliant | Consensus | 376740 | 4/5 | Compliant | Shifted margin: 3/3 → 4/5 (Dots fails at 211,260) |
+| **C17** | 258180 | Abstention | None | 1/3 | None | Abstention | None | 2/5 | None | Double abstention; Dots SQL syntax error (`near "AS"`) |
+| **C18** | 62480 | Consensus | 62480 | 3/3 | Compliant | Consensus | 62480 | 4/5 | Compliant | Shifted margin: 3/3 → 4/5 (Dots fails at 39,580) |
+| **C19** | 1990 | Abstention | None | 1/3 | None | Abstention | None | 2/5 | None | Double abstention; 2/3 panel fails completely; GPT-20B and Dots have 1,990 (2 < 3) |
+| **C20** | 1106090 | Consensus | 1106090 | 2/3 | Compliant | Consensus | 1106090 | 4/5 | Compliant | Shifted margin: 2/3 → 4/5; **Fault tolerance**: Qwen hit HTTP 429 |
+
+Values are integer EUR cents excluding VAT. `None` means that no value is returned on abstention; it is not zero. Votes on an abstention show the largest group agreeing on a value. The reference is compared only after the vote.
+
+The table uses the last attempt in the five primary source files identified by `td1/model-question-comparison-en.csv`, with Dots from `td1/raw-traces/traces-E.csv`. The separate additional Dots run is excluded. It contains 16 correct consensuses and 4 abstentions for 2-of-3, and 15 correct consensuses and 5 abstentions for 3-of-5.
 
 ### 1.3 Detailed Analysis of Deviations and Key Takeaways
 
@@ -110,7 +114,7 @@ def vote_k_sur_n(self, traces_question: list, k: int):
    - *Question*: revenue from customers aged 25 on 2026-09-24.
    - *Exact trace values*: `gpt-120b` = `605580` (correct), `cohere` = `1188090` (incorrect), `qwen` = `605580` (correct), `gpt-20b` = `25920` (incorrect), `dots-3` = `523000` (incorrect).
    - *Mechanism*: In the 2-of-3 panel, `gpt-120b` and `qwen` agree on the right date boundary, meeting $k=2$. Moving to 5 models adds `gpt-20b` and `dots-3`, which both miscalculate the age condition and return distinct wrong values. The true value `605580` only gathers 2 votes out of 5 (< $k=3$), so the 3-of-5 quorum **abstains**.
-   - *Takeaway*: Expanding a quorum with weaker models increases vote dispersion on complex temporal conditions. The 3-of-5 setup favors safety over availability.
+   - *Takeaway*: In this batch, the two additional models disagree on C08 and reduce coverage from 16/20 to 15/20. Both panels have zero observed wrong consensuses; this does not establish a general safety advantage or model ranking.
 
 2. **Infrastructure Resilience on C20 (Absorbing an HTTP 429 Error):**
    - *Trace*: `qwen/qwen3.8-27b` hits a tokens-per-minute rate limit (`http_status=429`, `verdict=not_executed`).
