@@ -1,6 +1,6 @@
 # Slide 3 — figure-to-source map
 
-DIA7 — subgroup 5. This document supports slide 3 of `slides-b.pptx`. It separates observations, historical prices, classroom assumptions and unmeasured parameters. It does not record an unconfirmed human review.
+DIA7 — subgroup 5. This document supports slide 3 of `slides-b.pptx`. It separates observations, historical prices, classroom assumptions and unmeasured parameters. Technical source checks are documented in [review-C.md](review-C.md), alongside the group's reported sign-off.
 
 ## Reproduce the figures
 

@@ -1,6 +1,8 @@
 # Technical review B → C
 
-**Reviewer:** Codex, AI-assisted technical review in role B, separate from the C drafting pass. **Human pair-B sign-off:** not evidenced and not asserted.
+**Technical reviewer:** Codex, AI-assisted technical review in role B, separate from the C drafting pass.
+
+**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names were not supplied. The recalculations below remain attributed to Codex; this approval does not reattribute them to a named student.
 
 **Version checked:** pre-review checkpoint `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`. The subsequent review commit records these findings. This is a technical completion review, not a claim that a classroom review or push occurred at 15:30.
 

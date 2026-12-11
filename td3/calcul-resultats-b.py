@@ -319,7 +319,7 @@ def make_report(data, cost_file, origin):
         "## Integration and limits", "",
         "The [three slides](slides-b.pptx) contain the six-model matrix, C19 with quorum outcomes, and the economic comparison with uncertainty. [Slide 3 sources](slide3-sources.md) connect each displayed number to its calculation. The [modified-case decision](modified-case.md) preserves this baseline and the same E/A assumptions.", "",
         "Only twenty, related course questions are evaluated. The day model is replayed. Known references validate this benchmark, not arbitrary future requests. No zero-error guarantee, complete ranking of N/A costs, unmeasured human review, or actual deployment performance is inferred.", "",
-        "Technical cross-review and any unconfirmed human sign-off are recorded explicitly in [review-A.md](review-A.md), [review-B.md](review-B.md), and [review-C.md](review-C.md).",
+        "Technical cross-review and the group's reported sign-off are recorded separately in [review-A.md](review-A.md), [review-B.md](review-B.md), and [review-C.md](review-C.md).",
     ]
     return "\n".join(lines) + "\n"
 

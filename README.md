@@ -35,7 +35,7 @@ See [td3/README.md](td3/README.md) for the cost convention and a complete hand c
 
 Pair A covers votes and cost reconstruction; pair B covers SQL diagnoses, outcomes, decisions and slides; pair C covers routing, tipping points and uncertainty. This describes the work by part, without assigning undocumented individual contributions. The team roster below is retained from the existing repository.
 
-AI assistance was used for implementation, technical checking and report preparation. The [prompt record](docs/prompts.md) separates reproducible model-evaluation prompts from the coding requests available in the working conversation. [TD3 review files](td3/review-A.md) name the actual technical verifier; they do not attest a human pair review that has not been supplied.
+AI assistance was used for implementation, technical checking and report preparation. The [prompt record](docs/prompts.md) separates reproducible model-evaluation prompts from the coding requests available in the working conversation. The group confirmed its teammates' validation through a subgroup member on 11 December 2026. [TD3 review files](td3/review-A.md) record that sign-off separately from the technical recalculations attributed to Codex; no individual reviewer names have been invented.
 
 ## Hand-in
 

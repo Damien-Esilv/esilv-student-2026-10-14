@@ -1,6 +1,8 @@
 # TD3 - Technical cross-review C -> A
 
-**Who:** Codex, AI-assisted technical review in role C; no human pair sign-off evidenced.
+**Technical reviewer:** Codex, AI-assisted technical review in role C.
+
+**Group sign-off:** teammates' validation was confirmed by a subgroup member on 11 December 2026 after the cross-review tasks were explained. Individual reviewer names were not supplied. The recalculations below remain attributed to Codex; this approval does not reattribute them to a named student.
 
 **Date and group:** 2026-12-11, DIA7, subgroup 5.
 
@@ -87,7 +89,7 @@ All five assertions passed. The six recorded HTTP 429 refusals in the old quorum
 | Four Claude fallback calls lack measurements | Correctly preserved as unknowns. No fix is to replace them with zero, a guessed price or a fabricated response. |
 | Slide 3 routing map omitted the direct primary-Dots source path | Reported to the slide author; `td1/raw-traces/traces-E.csv` is now named explicitly and the exclusion of merged/additional Dots records is clear. Correction verified. |
 | Full API totals remain unavailable for four configurations | This is an evidence limitation, not an arithmetic defect. The decision must stay conditional; a known subtotal cannot establish a full economic ranking. |
-| Human pair cross-review | Not evidenced. This technical review must not be presented as a human signature or proof that the classroom review occurred. |
+| Group sign-off | Teammates' validation subsequently confirmed through a subgroup member. Individual reviewer names and a separate human calculation log were not supplied; the technical checks remain attributed to Codex. |
 
 Only this review file was written by the role-C reviewer during this cross-review; fixes to A's summary provenance were made by the integration owner. No commit was made by the reviewer.
 

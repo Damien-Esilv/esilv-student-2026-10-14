@@ -29,3 +29,11 @@ Finalization requests:
 The finalization work checks retained evidence, corrects the implementation and documentation, reproduces the modified case, and keeps missing costs and unmeasured reviews explicit. Results must be explained and owned by the group; AI assistance is not evidence that a human cross-review or an oral defence took place.
 
 This is the available prompt record, not a claim that every earlier coding exchange was exported. No missing historical prompt is reconstructed and labelled verbatim.
+
+## Group validation and finalization
+
+After the A-to-B, B-to-C and C-to-A cross-review tasks and source checks were explained, a subgroup member reported the teammates' validation and authorized finalization:
+
+> Mes collegue ont valide et te laisse main libre
+
+This confirmation was received on 11 December 2026. It is recorded as group sign-off; it does not supply individual reviewer names or change the attribution of the technical recalculations to Codex.

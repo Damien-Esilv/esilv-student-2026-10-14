@@ -64,4 +64,4 @@ Python 3 and its standard library are sufficient. These are local calculations; 
 
 Commit `31d5aaae27ccfa79a8548646be4b9d3e8448884a` preserves the group's earlier baseline, before this finalization and before the added modified-case deliverables. Subsequent technical review files identify the version actually checked. No later commit is described as having been pushed at the historical 15:30 classroom checkpoint.
 
-The technical reviews supplied here are AI-assisted verifications; they are not undocumented human pair signatures. Before submission, the group must confirm its own review/contribution record, push the final commit, and record its full hash and report URL in Moodle. See [the consolidated report](../reports/td3.md).
+The technical reviews supplied here are AI-assisted verifications. Teammates' validation was subsequently confirmed through a subgroup member on 11 December 2026 and is recorded separately in the review files. Individual reviewer identities are not inferred. For submission, publish the final commit and record its full hash and report URL in Moodle. See [the consolidated report](../reports/td3.md).
