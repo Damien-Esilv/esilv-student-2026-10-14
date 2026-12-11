@@ -6,13 +6,13 @@
 
 **Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
 
-**Status:** the named review and collective approval are recorded. The technical findings have been addressed and their fixes checked. The specific calculations personally repeated by the reviewers have not yet been confirmed; the reproducible computational checks below are not attributed to them.
+**Validation of findings:** Group approval of the TD3 work was confirmed by Ilias Hormatallah on 11 December 2026; the numerical findings below have been technically verified. The technical findings have been addressed and their fixes checked. This records the reported group approval; it does not certify that each named reviewer personally executed the computational checks. The execution method is documented separately above.
 
 **Date:** 2026-12-11. **Pre-review source commit:** `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`.
 
 **Post-review checkpoint:** `363789abf61ca0cd32751fcacb4d09c3bd3dee8e`, containing the technical review records and completed corrections. Collective validation was subsequently recorded at `b05809c013a08788459748d86b205cce040a0d72`.
 
-**Scope:** the accepted wrong consensus on C19, all six baseline and modified outcome counts, E = 200 / A = 2 consequence terms, unknown-cost propagation, and the modified-case economic comparison. Expected decisions below were recalculated directly from the raw CSVs with a separate frequency counter, without importing the production vote or Pair B functions. This verifies consistency through a separate calculation; it does not by itself establish which calculations the named reviewers personally repeated.
+**Scope:** the accepted wrong consensus on C19, all six baseline and modified outcome counts, E = 200 / A = 2 consequence terms, unknown-cost propagation, the baseline economic decision and the modified-case economic comparison. Expected decisions below were recalculated directly from the raw CSVs with a separate frequency counter, without importing the production vote or Pair B functions. Group acceptance of these findings is recorded above, separately from this computational method.
 
 ## What was recomputed and found
 
@@ -53,6 +53,24 @@ Baseline full API-basis totals are 30.000199081 for 20B and 10.000401143 for 120
 For routing, the existing policy prescribes four unmeasured Claude fallbacks on F2 and 20B on F2b after refusal. The four F2 fixed 3-of-5 panels lack three matching values, so all four abstain regardless of Claude's unknown response. The report explicitly distinguishes 89 scenario calls from observed live calls, leaves those unknown costs as N/A, and does not invent a Claude response or successful check.
 
 **Finding:** all twelve outcome rows, consequence terms and N/A totals agree. The baseline and modified recommendations are conditional candidates with a proposed deterministic check; neither report claims a measured cheapest deployment or measured effectiveness of that extra check.
+
+### Baseline economic decision at E = 200 and A = 2
+
+Checking C19 establishes a vote outcome. To also check Part B's economic decision, independently read the unrounded batch costs and outcome counts from [configuration-comparison.csv](configuration-comparison.csv), rows `gpt120b-alone` and `quorum-td2-2of3`:
+
+```text
+120B baseline:
+T_S = 0.00802286 / 20 + (1/20)*200 + (0/20)*2
+    = 10.000401143 USD/question
+
+Old quorum with the proposed additional check:
+T_Q = 0.02822526 / 20 + u + h + (0/20)*200 + (4/20)*2
+    = 0.401411263 + u + h USD/question
+
+T_Q < T_S if and only if u + h < 9.59898988 USD/question
+```
+
+Here `u` is the unknown Cohere API-equivalent cost per question and `h` is the unmeasured cost of the additional independent check. **Finding:** the arithmetic agrees with [decision.md](decision.md) and [analysis.md](analysis.md). It supports the conditional recommendation, not an unconditional ranking: neither unknown is replaced by zero. The 120B line is an unchecked measurement baseline, not an approved customer-facing route, and the effect of the proposed additional check remains unmeasured.
 
 ### Modified-case deltas and switching condition
 

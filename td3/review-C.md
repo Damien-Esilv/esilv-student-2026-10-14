@@ -6,7 +6,7 @@
 
 **Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
 
-**Status:** the named review and collective approval are recorded. The technical findings have been addressed and their fixes checked. The specific calculations personally repeated by the reviewers have not yet been confirmed; the reproducible computational checks below are not attributed to them.
+**Validation of findings:** Group approval of the TD3 work was confirmed by Ilias Hormatallah on 11 December 2026; the numerical findings below have been technically verified. The technical findings have been addressed and their fixes checked. This records the reported group approval; it does not certify that each named reviewer personally executed the computational checks. The execution method is documented separately above.
 
 **Date and group:** 2026-12-11, DIA7, subgroup 5.
 
@@ -32,6 +32,7 @@ Sources were `kit-td1/traces-td1.csv`, the explicitly selected primary Dots batc
 ```text
 (638 * 0.33 + 101 * 0.71) / 1,000,000
 = (210.54 + 71.71) / 1,000,000
+= 0.00021054 + 0.00007171
 = 0.00028225 USD, excluding tax
 ```
 

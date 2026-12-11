@@ -41,7 +41,7 @@ Pair A covers votes and cost reconstruction; pair B covers SQL diagnoses, outcom
 | B — outcomes, decision and slides | Ilias Hormatallah | Malo Gervaise, Damien Catau |
 | C — tipping points and uncertainty | Benoit Payet, Maximilien Studer | Ilias Hormatallah |
 
-The [model-evaluation prompt record](docs/prompts.md) documents the prompts sent to the evaluated models. Collective approval of the TD3 work by DIA7, subgroup 5 was confirmed through a subgroup member on 11 December 2026. The [review of B](td3/review-A.md), [review of C](td3/review-B.md) and [review of A](td3/review-C.md) each identify the reviewers, record the completed technical findings and fixes, and retain the pre-review and post-review commits. The specific calculations personally repeated during the named reviews remain to be confirmed.
+The [model-evaluation prompt record](docs/prompts.md) documents the prompts sent to the evaluated models. Collective approval of the TD3 work by DIA7, subgroup 5 was confirmed through a subgroup member on 11 December 2026. The [review of B](td3/review-A.md), [review of C](td3/review-B.md) and [review of A](td3/review-C.md) each identify the reviewers, record the completed technical findings and fixes, and retain the pre-review and post-review commits. Ilias Hormatallah confirmed the group's approval of the TD3 work. The records distinguish this reported approval from the execution of the computational checks, whose verified findings are documented in each review.
 
 ## Hand-in
 
