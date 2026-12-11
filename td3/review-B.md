@@ -1,10 +1,12 @@
 # Technical verification of Part C
 
+**Reviewer (B → C):** Ilias Hormatallah. **Part C authors:** Benoit Payet and Maximilien Studer. This review assignment was confirmed by Ilias Hormatallah on 11 December 2026.
+
 **Verification method:** automated recalculation from the CSV totals using Decimal arithmetic and a separate Wilson-interval calculation, without importing the C calculator.
 
 **Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
 
-**Final status:** collective approval recorded; the technical findings have been addressed and their fixes checked. This records the group's acceptance of the final TD3 work. The recalculations below are reproducible computational checks; individual human recalculations and reviewer-to-part assignments are not attributed by this record.
+**Status:** the named review and collective approval are recorded. The technical findings have been addressed and their fixes checked. The specific calculations personally repeated by the reviewer have not yet been confirmed; the reproducible computational checks below are not attributed to him.
 
 **Version checked:** pre-review checkpoint `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`. The subsequent review commit records these findings. This is a technical completion review, not a claim that a classroom review or push occurred at 15:30.
 

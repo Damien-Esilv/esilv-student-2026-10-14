@@ -1,10 +1,12 @@
 # TD3 - Technical verification of Part A
 
+**Reviewers (C → A):** Benoit Payet and Maximilien Studer. **Part A authors:** Malo Gervaise and Damien Catau. This review assignment was confirmed by Ilias Hormatallah on 11 December 2026.
+
 **Verification method:** automated recalculation from original trace rows and dated prices, using separate scripts without calling or importing A's calculation functions.
 
 **Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
 
-**Final status:** collective approval recorded; the technical findings have been addressed and their fixes checked. This records the group's acceptance of the final TD3 work. The recalculations below are reproducible computational checks; individual human recalculations and reviewer-to-part assignments are not attributed by this record.
+**Status:** the named review and collective approval are recorded. The technical findings have been addressed and their fixes checked. The specific calculations personally repeated by the reviewers have not yet been confirmed; the reproducible computational checks below are not attributed to them.
 
 **Date and group:** 2026-12-11, DIA7, subgroup 5.
 

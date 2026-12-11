@@ -1,16 +1,18 @@
 # TD3 - Technical verification of Pair B's decision
 
+**Reviewers (A → B):** Malo Gervaise and Damien Catau. **Part B author:** Ilias Hormatallah. This review assignment was confirmed by Ilias Hormatallah on 11 December 2026.
+
 **Verification method:** automated recalculation using separate scripts and read-only SQL, without importing the production vote or Pair B functions.
 
 **Collective validation:** confirmed by a subgroup member on 11 December 2026 for DIA7, subgroup 5. The team is identified in the [README roster](../README.md#team-members).
 
-**Final status:** collective approval recorded; the technical findings have been addressed and their fixes checked. This records the group's acceptance of the final TD3 work. The recalculations below are reproducible computational checks; individual human recalculations and reviewer-to-part assignments are not attributed by this record.
+**Status:** the named review and collective approval are recorded. The technical findings have been addressed and their fixes checked. The specific calculations personally repeated by the reviewers have not yet been confirmed; the reproducible computational checks below are not attributed to them.
 
 **Date:** 2026-12-11. **Pre-review source commit:** `658308e6d035fe6f9c64b9fb9d5fcbb70d34dba5`.
 
 **Post-review checkpoint:** `363789abf61ca0cd32751fcacb4d09c3bd3dee8e`, containing the technical review records and completed corrections. Collective validation was subsequently recorded at `b05809c013a08788459748d86b205cce040a0d72`.
 
-**Scope:** the accepted wrong consensus on C19, all six baseline and modified outcome counts, E = 200 / A = 2 consequence terms, unknown-cost propagation, and the modified-case economic comparison. Expected decisions below were recalculated directly from the raw CSVs with a separate frequency counter, without importing the production vote or Pair B functions. This verifies consistency through a separate calculation; it does not establish a separate human cross-review.
+**Scope:** the accepted wrong consensus on C19, all six baseline and modified outcome counts, E = 200 / A = 2 consequence terms, unknown-cost propagation, and the modified-case economic comparison. Expected decisions below were recalculated directly from the raw CSVs with a separate frequency counter, without importing the production vote or Pair B functions. This verifies consistency through a separate calculation; it does not by itself establish which calculations the named reviewers personally repeated.
 
 ## What was recomputed and found
 

@@ -33,9 +33,15 @@ See [td3/README.md](td3/README.md) for the cost convention and a complete hand c
 
 ## Contributions and validation
 
-Pair A covers votes and cost reconstruction; pair B covers SQL diagnoses, outcomes, decisions and slides; pair C covers routing, tipping points and uncertainty. This describes the work by part, without assigning undocumented individual contributions. The team roster below is retained from the existing repository.
+Pair A covers votes and cost reconstruction; pair B covers SQL diagnoses, outcomes, decisions and slides; pair C covers routing, tipping points and uncertainty. The following TD3 assignments and review cycle were confirmed by Ilias Hormatallah. The full team roster is retained below.
 
-The [model-evaluation prompt record](docs/prompts.md) documents the prompts sent to the evaluated models. Collective approval of the TD3 work by DIA7, subgroup 5 was confirmed through a subgroup member on 11 December 2026. The [review of B](td3/review-A.md), [review of C](td3/review-B.md) and [review of A](td3/review-C.md) each record the validation scope, completed technical findings and fixes, and the pre-review and post-review commits. The team roster is below; individual recalculations are not attributed by these collective records.
+| TD3 part | Authors identified | Reviewers |
+|---|---|---|
+| A — calls and costs | Malo Gervaise, Damien Catau | Benoit Payet, Maximilien Studer |
+| B — outcomes, decision and slides | Ilias Hormatallah | Malo Gervaise, Damien Catau |
+| C — tipping points and uncertainty | Benoit Payet, Maximilien Studer | Ilias Hormatallah |
+
+The [model-evaluation prompt record](docs/prompts.md) documents the prompts sent to the evaluated models. Collective approval of the TD3 work by DIA7, subgroup 5 was confirmed through a subgroup member on 11 December 2026. The [review of B](td3/review-A.md), [review of C](td3/review-B.md) and [review of A](td3/review-C.md) each identify the reviewers, record the completed technical findings and fixes, and retain the pre-review and post-review commits. The specific calculations personally repeated during the named reviews remain to be confirmed.
 
 ## Hand-in
 
